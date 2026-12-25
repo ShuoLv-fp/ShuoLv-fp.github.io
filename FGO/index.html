@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-root=".">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FGO · 羁绊礼装看板与 BOX</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pages.css">
+  <script type="module" src="js/pages-fgo.js"></script>
+</head>
+<body>
+  <div class="archive-shell">
+    <header class="site-header">
+      <span class="brand"><strong>FGO 本地档案</strong></span>
+      <a class="button button--quiet" href="bond-dashboard.html" download>下载离线看板</a>
+    </header>
+    <nav class="primary-nav fgo-pages-nav" aria-label="FGO 页面">
+      <a href="#dashboard" aria-current="page">羁绊礼装看板</a>
+      <a href="#box">我的 BOX</a>
+    </nav>
+    <p id="notice" role="status" class="fgo-pages-notice"></p>
+    <main id="app" tabindex="-1"><p>正在读取从者数据…</p><noscript>请启用 JavaScript，或下载离线看板。</noscript></main>
+  </div>
+  <dialog id="servant-preview" aria-labelledby="preview-title">
+    <h2 id="preview-title"></h2>
+    <p></p>
+    <button type="button" class="button">关闭</button>
+  </dialog>
+</body>
+</html>

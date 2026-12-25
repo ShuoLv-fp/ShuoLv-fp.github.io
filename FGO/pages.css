@@ -1,0 +1,12 @@
+.fgo-pages-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fgo-pages-nav a { padding: .8rem; color: var(--muted); text-align: center; text-decoration: none; }
+.fgo-pages-nav a + a { border-inline-start: 1px solid var(--line); }
+.fgo-pages-nav a:hover, .fgo-pages-nav a[aria-current="page"] { color: var(--mist); background: var(--panel); }
+.fgo-pages-nav a[aria-current="page"] { box-shadow: inset 0 -3px var(--signal); }
+.fgo-pages-notice { margin: .7rem 0 0; color: var(--muted); font-size: .85rem; }
+.fgo-pages-notice:empty { display: none; }
+#app { padding-top: clamp(1rem, 4vw, 3rem); min-width: 0; }
+#servant-preview { width: min(calc(100% - 2rem), 32rem); padding: 1.5rem; background: var(--deep); color: var(--mist); border: 1px solid var(--line); }
+#servant-preview::backdrop { background: rgb(0 0 0 / .7); }
+#servant-preview p { color: var(--muted); }
+.box-actions [data-simulator-servant] { display: none; }

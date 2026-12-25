@@ -1,0 +1,835 @@
+<!doctype html>
+<!-- 由 scripts/build_fgo_bond_bonus_dashboard.mjs 生成 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>FGO 国服 20% 羁绊礼装看板</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --abyss: #071019;
+  --panel: #102430;
+  --line: #2b4654;
+  --mist: #e9f3f7;
+  --muted: #a7bcc6;
+  --ice: #9fd7e5;
+  --signal: #f5747e;
+  --display: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  --body: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --data: "SFMono-Regular", Menlo, monospace;
+  background: var(--abyss);
+  color: var(--mist);
+  font: 1rem/1.55 var(--body);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 90rem); margin-inline: auto; padding: 2.5rem clamp(1rem, 4vw, 4rem); }
+section { margin-block: 2rem; scroll-margin-top: 1rem; }
+h1, h2, h3, h4, p, dl, dd { margin: 0; }
+a { color: var(--ice); text-underline-offset: .22em; }
+a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+.skip { position: absolute; inset: .5rem auto auto .5rem; padding: .5rem; background: var(--abyss); transform: translateY(-160%); }
+.skip:focus { transform: none; }
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 1.4rem clamp(1rem, 3vw, 2.6rem) 1.6rem;
+  border-block: 1px solid var(--line);
+  border-inline-start: 4px solid var(--signal);
+  background: linear-gradient(105deg, var(--panel), var(--abyss));
+}
+.source-label { color: var(--ice); font-size: .8rem; letter-spacing: .08em; }
+h1 { margin-block: .25rem .65rem; font: 700 clamp(1.9rem, 5vw, 3.5rem)/1.16 var(--display); }
+.intro, .snapshot { color: var(--muted); font-size: .9rem; }
+.snapshot time { display: block; color: var(--mist); font: 1.05rem var(--data); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; margin-block-end: .6rem; }
+.section-head h2 { color: var(--mist); font: 700 clamp(1.3rem, 3vw, 1.7rem)/1.3 var(--display); }
+.section-head a, .section-note { font-size: .85rem; }
+.section-note, .empty { color: var(--muted); }
+
+.distribution { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .45rem; }
+.metric {
+  display: grid;
+  gap: .25rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-decoration: none;
+}
+.metric:hover { border-color: var(--ice); }
+.metric-label { font-size: .8rem; }
+.metric-count { color: var(--mist); }
+.metric-count strong { font: 600 clamp(1.65rem, 3vw, 2.4rem)/1 var(--data); }
+.meter { display: block; height: 3px; margin-block: .32rem; background: var(--line); }
+.meter::before { content: ""; display: block; width: var(--fill); height: 100%; background: var(--ice); }
+.metric-note { color: var(--muted); font-size: .75rem; }
+
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1px; }
+.legend, .combinations, .servants { margin: 0; padding: 0; list-style: none; }
+.legend { border: 1px solid var(--line); background: var(--line); }
+.legend li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: start; gap: .45rem; padding: .65rem; background: var(--abyss); }
+.legend li div { display: grid; gap: .15rem; }
+.legend li strong { font-size: .82rem; }
+.legend li div span, .legend li small { color: var(--muted); font-size: .7rem; }
+.legend li small { font-family: var(--data); }
+.legend-key { align-self: start; padding: .1rem .15rem; border: 1px solid var(--line); color: var(--ice); font-size: .7rem; text-align: center; }
+
+.group { margin-block: 1rem; border: 1px solid var(--line); }
+.group:target { border-color: var(--ice); }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .7rem 1rem; background: var(--panel); }
+.group-head h3 { color: var(--ice); font: 600 1.05rem var(--data); }
+.group-head p { color: var(--muted); font-size: .8rem; }
+.column-labels, .combination {
+  display: grid;
+  grid-template-columns: minmax(9rem, .95fr) minmax(14rem, 1fr) 3rem minmax(0, 1.8fr);
+  gap: .75rem;
+  align-items: start;
+  padding: .6rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.column-labels { color: var(--muted); font-size: .7rem; }
+.combination:nth-child(even) { background: #0b1720; }
+.combination h4 { font-size: .87rem; line-height: 1.55; overflow-wrap: anywhere; }
+.matrix { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--muted); text-align: center; white-space: nowrap; }
+.matrix span { font-size: .69rem; }
+.hit { color: var(--signal); }
+.miss { color: #79939f; }
+.row-count { color: var(--ice); font: 600 .85rem/1.55 var(--data); white-space: nowrap; }
+.servants { display: flex; flex-wrap: wrap; gap: .28rem .38rem; }
+.servants li { padding: .12rem .36rem; border: 1px solid var(--line); border-radius: 2px; color: var(--mist); font-size: .77rem; overflow-wrap: anywhere; }
+.empty { padding: .7rem 1rem; }
+
+.variant { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr); gap: .75rem; padding: .85rem; margin-block-start: .45rem; border: 1px solid var(--line); background: var(--panel); }
+.variant h3 { font-size: .95rem; }
+.variant p, .variant dt { color: var(--muted); font-size: .75rem; }
+.variant dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.variant dd { margin-top: .15rem; font-size: .82rem; overflow-wrap: anywhere; }
+.variant .added { color: var(--ice); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-block: .85rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 780px) {
+  main { padding-block: 1.2rem; }
+  .column-labels { display: none; }
+  .combination { grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .75rem; }
+  .combination > .matrix { grid-area: 2 / 1 / 3 / -1; width: min(100%, 15rem); }
+  .row-count { grid-area: 1 / 2; }
+  .servants { grid-area: 3 / 1 / 4 / -1; }
+  .variant, .variant dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .variant header, .variant dl { grid-column: 1 / -1; }
+}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#distribution">跳到命中分布</a>
+  <main id="top">
+    <header class="hero">
+      <div>
+        <p class="source-label">FGO 本地档案 / 国服礼装</p>
+        <h1>20% 羁绊礼装看板</h1>
+        <p class="intro">本地全库 481 骑从者（含日服未来从者），按 9 张国服满破礼装的生效组合统计。</p>
+      </div>
+      <p class="snapshot">礼装池核对日期 <time datetime="2026-12-23">2026-12-23</time></p>
+    </header>
+
+    <section id="distribution" aria-labelledby="distribution-title">
+      <div class="section-head">
+        <h2 id="distribution-title">常驻命中分布</h2>
+        <a href="#conditional">条件形态 · 3 条 ↓</a>
+      </div>
+      <nav class="distribution" aria-label="按生效张数跳转">
+        <a class="metric" href="#match-0">
+          <span class="metric-label">0 张生效</span>
+          <span class="metric-count"><strong>68</strong> 骑</span>
+          <span class="meter" style="--fill:41.21%" aria-hidden="true"></span>
+          <span class="metric-note">14.1% · 1 种组合</span>
+        </a>
+        <a class="metric" href="#match-1">
+          <span class="metric-label">1 张生效</span>
+          <span class="metric-count"><strong>139</strong> 骑</span>
+          <span class="meter" style="--fill:84.24%" aria-hidden="true"></span>
+          <span class="metric-note">28.9% · 9 种组合</span>
+        </a>
+        <a class="metric" href="#match-2">
+          <span class="metric-label">2 张生效</span>
+          <span class="metric-count"><strong>165</strong> 骑</span>
+          <span class="meter" style="--fill:100.00%" aria-hidden="true"></span>
+          <span class="metric-note">34.3% · 30 种组合</span>
+        </a>
+        <a class="metric" href="#match-3">
+          <span class="metric-label">3 张生效</span>
+          <span class="metric-count"><strong>88</strong> 骑</span>
+          <span class="meter" style="--fill:53.33%" aria-hidden="true"></span>
+          <span class="metric-note">18.3% · 31 种组合</span>
+        </a>
+        <a class="metric" href="#match-4">
+          <span class="metric-label">4 张生效</span>
+          <span class="metric-count"><strong>21</strong> 骑</span>
+          <span class="meter" style="--fill:12.73%" aria-hidden="true"></span>
+          <span class="metric-note">4.4% · 14 种组合</span>
+        </a>
+      </nav>
+    </section>
+
+    <section aria-labelledby="legend-title">
+      <div class="section-head"><h2 id="legend-title">礼装及生效条件</h2></div>
+      <ul class="legend" role="list">
+        <li>
+          <span class="legend-key">NFF</span>
+          <div><strong>来自NFF的爱</strong><span>兽科从者</span></div>
+          <small>No.1949</small>
+        </li>
+        <li>
+          <span class="legend-key">晨</span>
+          <div><strong>迦勒底之晨</strong><span>活在当下的人类</span></div>
+          <small>No.2020</small>
+        </li>
+        <li>
+          <span class="legend-key">报告</span>
+          <div><strong>检查报告</strong><span>秩序且善</span></div>
+          <small>No.2052</small>
+        </li>
+        <li>
+          <span class="legend-key">术</span>
+          <div><strong>手稿之翼</strong><span>Caster</span></div>
+          <small>No.2124</small>
+        </li>
+        <li>
+          <span class="legend-key">骑</span>
+          <div><strong>秘密任务</strong><span>Rider</span></div>
+          <small>No.2142</small>
+        </li>
+        <li>
+          <span class="legend-key">灵衣</span>
+          <div><strong>至诚的一针</strong><span>持有灵衣之人</span></div>
+          <small>No.2209</small>
+        </li>
+        <li>
+          <span class="legend-key">新娘</span>
+          <div><strong>献给幸福的新娘</strong><span>秩序女性</span></div>
+          <small>No.2233</small>
+        </li>
+        <li>
+          <span class="legend-key">异星</span>
+          <div><strong>异星之神</strong><span>星之力或恶</span></div>
+          <small>No.2437</small>
+        </li>
+        <li>
+          <span class="legend-key">迦勒底</span>
+          <div><strong>迦勒底之人</strong><span>混沌且七骑士</span></div>
+          <small>No.2509</small>
+        </li>
+      </ul>
+    </section>
+
+    <section id="combinations" aria-labelledby="combinations-title">
+      <div class="section-head"><h2 id="combinations-title">全部 85 种常驻组合</h2></div>
+      <p class="section-note"><span class="hit" aria-hidden="true">●</span> 红点表示生效，位置顺序与上方礼装一致。可用浏览器的「在页面中查找」定位从者。</p>
+      <section class="group" id="match-4" aria-labelledby="match-title-4">
+        <header class="group-head">
+          <h3 id="match-title-4">4 张生效</h3>
+          <p>21 骑 · 14 种组合</p>
+        </header>
+        <div class="column-labels" aria-hidden="true">
+          <span>礼装组合</span><div class="matrix"><span>NFF</span><span>晨</span><span>报告</span><span>术</span><span>骑</span><span>灵衣</span><span>新娘</span><span>异星</span><span>迦勒底</span></div><span>人数</span><span>从者名单</span>
+        </div>
+        <ol class="combinations" role="list">
+          <li class="combination" data-combination="011001100">
+            <h4>迦勒底之晨 ＋ 检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="1" title="No.1">玛修·基列莱特</li><li data-servant-id="183" title="No.183">帕尔瓦蒂</li><li data-servant-id="305" title="No.305">阿摩耳〔卡莲〕</li><li data-servant-id="418" title="No.418">谜之代行者C.I.E.L</li></ul>
+          </li>
+          <li class="combination" data-combination="000011011">
+            <h4>秘密任务 ＋ 至诚的一针 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="25" title="No.25">爱德华·蒂奇</li><li data-servant-id="99" title="No.99">女王梅芙</li><li data-servant-id="257" title="No.257">巴沙洛缪·罗伯茨</li></ul>
+          </li>
+          <li class="combination" data-combination="001001110">
+            <h4>检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="59" title="No.59">贞德</li><li data-servant-id="444" title="No.444">U－奥尔加玛丽</li></ul>
+          </li>
+          <li class="combination" data-combination="011000110">
+            <h4>迦勒底之晨 ＋ 检查报告 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="431" title="No.431">Phantasmoon</li><li data-servant-id="449" title="No.449">美游·艾德费尔特</li></ul>
+          </li>
+          <li class="combination" data-combination="000101011">
+            <h4>手稿之翼 ＋ 至诚的一针 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="467" title="No.467">普勒拉蒂</li></ul>
+          </li>
+          <li class="combination" data-combination="001011100">
+            <h4>检查报告 ＋ 秘密任务 ＋ 至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="253" title="No.253">莱昂纳多·达·芬奇</li></ul>
+          </li>
+          <li class="combination" data-combination="001101100">
+            <h4>检查报告 ＋ 手稿之翼 ＋ 至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="120" title="No.120">尼托克丽丝</li></ul>
+          </li>
+          <li class="combination" data-combination="010100011">
+            <h4>迦勒底之晨 ＋ 手稿之翼 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="415" title="No.415">久远寺有珠</li></ul>
+          </li>
+          <li class="combination" data-combination="011010100">
+            <h4>迦勒底之晨 ＋ 检查报告 ＋ 秘密任务 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="182" title="No.182">伊什塔尔</li></ul>
+          </li>
+          <li class="combination" data-combination="011100100">
+            <h4>迦勒底之晨 ＋ 检查报告 ＋ 手稿之翼 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="hit" title="检查报告 · 生效">●</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="236" title="No.236">美游·艾德费尔特</li></ul>
+          </li>
+          <li class="combination" data-combination="100001110">
+            <h4>来自NFF的爱 ＋ 至诚的一针 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="314" title="No.314">光之高扬斯卡娅</li></ul>
+          </li>
+          <li class="combination" data-combination="101001100">
+            <h4>来自NFF的爱 ＋ 检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="238" title="No.238">Kingprotea</li></ul>
+          </li>
+          <li class="combination" data-combination="101010010">
+            <h4>来自NFF的爱 ＋ 检查报告 ＋ 秘密任务 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="452" title="No.452">尼莫／诺亚</li></ul>
+          </li>
+          <li class="combination" data-combination="110000011">
+            <h4>来自NFF的爱 ＋ 迦勒底之晨 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="440" title="No.440">莉莉丝</li></ul>
+          </li>
+        </ol>
+      </section>
+      <section class="group" id="match-3" aria-labelledby="match-title-3">
+        <header class="group-head">
+          <h3 id="match-title-3">3 张生效</h3>
+          <p>88 骑 · 31 种组合</p>
+        </header>
+        <div class="column-labels" aria-hidden="true">
+          <span>礼装组合</span><div class="matrix"><span>NFF</span><span>晨</span><span>报告</span><span>术</span><span>骑</span><span>灵衣</span><span>新娘</span><span>异星</span><span>迦勒底</span></div><span>人数</span><span>从者名单</span>
+        </div>
+        <ol class="combinations" role="list">
+          <li class="combination" data-combination="000001011">
+            <h4>至诚的一针 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">9 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="56" title="No.56">清姬</li><li data-servant-id="86" title="No.86">谜之女主角X</li><li data-servant-id="98" title="No.98">库·丘林〔Alter〕</li><li data-servant-id="112" title="No.112">酒吞童子</li><li data-servant-id="117" title="No.117">风魔小太郎</li><li data-servant-id="156" title="No.156">詹姆斯·莫里亚蒂</li><li data-servant-id="159" title="No.159">燕青</li><li data-servant-id="196" title="No.196">埃列什基伽勒</li><li data-servant-id="453" title="No.453">河上彦斋</li></ul>
+          </li>
+          <li class="combination" data-combination="011000100">
+            <h4>迦勒底之晨 ＋ 检查报告 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">7 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="142" title="No.142">伊什塔尔</li><li data-servant-id="242" title="No.242">阿斯特赖亚</li><li data-servant-id="243" title="No.243">格蕾</li><li data-servant-id="244" title="No.244">伟大的石像神</li><li data-servant-id="413" title="No.413">苍崎青子</li><li data-servant-id="472" title="No.472">格蕾·Lily</li><li data-servant-id="473" title="No.473">格蕾·Lily</li></ul>
+          </li>
+          <li class="combination" data-combination="001001100">
+            <h4>检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">6 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="2" title="No.2">阿尔托莉雅·潘德拉贡</li><li data-servant-id="171" title="No.171">彭忒西勒亚</li><li data-servant-id="233" title="No.233">魁札尔·科亚特尔〔桑巴／圣诞〕</li><li data-servant-id="252" title="No.252">长尾景虎</li><li data-servant-id="266" title="No.266">谜之Alterego·Λ</li><li data-servant-id="426" title="No.426">Kazuradrop</li></ul>
+          </li>
+          <li class="combination" data-combination="001010100">
+            <h4>检查报告 ＋ 秘密任务 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">6 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="29" title="No.29">玛丽·安托瓦内特</li><li data-servant-id="30" title="No.30">玛尔达</li><li data-servant-id="73" title="No.73">阿尔托莉雅·潘德拉贡〔圣诞Alter〕</li><li data-servant-id="144" title="No.144">魁札尔·科亚特尔</li><li data-servant-id="406" title="No.406">安德洛墨达</li><li data-servant-id="468" title="No.468">希波吕忒</li></ul>
+          </li>
+          <li class="combination" data-combination="000001110">
+            <h4>至诚的一针 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">5 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="3" title="No.3">阿尔托莉雅·潘德拉贡〔Alter〕</li><li data-servant-id="124" title="No.124">静谧哈桑</li><li data-servant-id="268" title="No.268">太空伊什塔尔</li><li data-servant-id="309" title="No.309">摩根</li><li data-servant-id="364" title="No.364">壹与</li></ul>
+          </li>
+          <li class="combination" data-combination="000100011">
+            <h4>手稿之翼 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">5 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="32" title="No.32">吉尔·德·雷</li><li data-servant-id="35" title="No.35">梅菲斯托费勒斯</li><li data-servant-id="61" title="No.61">伊丽莎白·巴托里〔万圣节〕</li><li data-servant-id="127" title="No.127">莱昂纳多·达·芬奇</li><li data-servant-id="225" title="No.225">酒吞童子</li></ul>
+          </li>
+          <li class="combination" data-combination="001100100">
+            <h4>检查报告 ＋ 手稿之翼 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">5 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="67" title="No.67">美狄亚〔Lily〕</li><li data-servant-id="113" title="No.113">玄奘三藏</li><li data-servant-id="130" title="No.130">玛丽·安托瓦内特</li><li data-servant-id="330" title="No.330">玛尔达〔圣诞〕</li><li data-servant-id="385" title="No.385">雨之魔女梣</li></ul>
+          </li>
+          <li class="combination" data-combination="000011001">
+            <h4>秘密任务 ＋ 至诚的一针 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="23" title="No.23">美杜莎</li><li data-servant-id="27" title="No.27">牛若丸</li><li data-servant-id="94" title="No.94">阿斯托尔福</li><li data-servant-id="296" title="No.296">尼莫</li></ul>
+          </li>
+          <li class="combination" data-combination="100000011">
+            <h4>来自NFF的爱 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="53" title="No.53">阿斯忒里俄斯</li><li data-servant-id="202" title="No.202">阿塔兰忒〔Alter〕</li><li data-servant-id="365" title="No.365">呼延灼</li><li data-servant-id="450" title="No.450">幼体／提亚马特</li></ul>
+          </li>
+          <li class="combination" data-combination="100001010">
+            <h4>来自NFF的爱 ＋ 至诚的一针 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="70" title="No.70">斯卡哈</li><li data-servant-id="300" title="No.300">弗栗多</li><li data-servant-id="312" title="No.312">妖精骑士兰斯洛特</li><li data-servant-id="441" title="No.441">堤丰·厄斐墨洛斯</li></ul>
+          </li>
+          <li class="combination" data-combination="101000100">
+            <h4>来自NFF的爱 ＋ 检查报告 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="234" title="No.234">红阎魔</li><li data-servant-id="422" title="No.422">特诺奇蒂特兰</li><li data-servant-id="475" title="No.475">红阎魔</li><li data-servant-id="476" title="No.476">Kingprotea</li></ul>
+          </li>
+          <li class="combination" data-combination="001000110">
+            <h4>检查报告 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="222" title="No.222">谜之女主角XX</li><li data-servant-id="373" title="No.373">库库尔坎</li><li data-servant-id="461" title="No.461">领主洛格雷斯</li></ul>
+          </li>
+          <li class="combination" data-combination="001001010">
+            <h4>检查报告 ＋ 至诚的一针 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="126" title="No.126">贝德维尔</li><li data-servant-id="247" title="No.247">阿周那〔Alter〕</li><li data-servant-id="343" title="No.343">查理曼</li></ul>
+          </li>
+          <li class="combination" data-combination="100001001">
+            <h4>来自NFF的爱 ＋ 至诚的一针 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="58" title="No.58">玉藻猫</li><li data-servant-id="299" title="No.299">伊吹童子</li><li data-servant-id="355" title="No.355">伊吹童子</li></ul>
+          </li>
+          <li class="combination" data-combination="000010011">
+            <h4>秘密任务 ＋ 异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="65" title="No.65">弗朗西斯·德雷克</li><li data-servant-id="66" title="No.66">安妮·伯妮＆玛莉·瑞德</li></ul>
+          </li>
+          <li class="combination" data-combination="000101001">
+            <h4>手稿之翼 ＋ 至诚的一针 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="79" title="No.79">冯·霍恩海姆·帕拉塞尔苏斯</li><li data-servant-id="100" title="No.100">海伦娜·布拉瓦茨基</li></ul>
+          </li>
+          <li class="combination" data-combination="001101000">
+            <h4>检查报告 ＋ 手稿之翼 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="145" title="No.145">吉尔伽美什</li><li data-servant-id="150" title="No.150">梅林</li></ul>
+          </li>
+          <li class="combination" data-combination="000010110">
+            <h4>秘密任务 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="179" title="No.179">阿尔托莉雅·潘德拉贡〔Alter〕</li></ul>
+          </li>
+          <li class="combination" data-combination="000100110">
+            <h4>手稿之翼 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="358" title="No.358">武则天</li></ul>
+          </li>
+          <li class="combination" data-combination="010000110">
+            <h4>迦勒底之晨 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="200" title="No.200">浅上藤乃</li></ul>
+          </li>
+          <li class="combination" data-combination="010001001">
+            <h4>迦勒底之晨 ＋ 至诚的一针 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="371" title="No.371">特斯卡特利波卡</li></ul>
+          </li>
+          <li class="combination" data-combination="010101000">
+            <h4>迦勒底之晨 ＋ 手稿之翼 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="136" title="No.136">伊莉雅丝菲尔·冯·爱因兹贝伦</li></ul>
+          </li>
+          <li class="combination" data-combination="100000110">
+            <h4>来自NFF的爱 ＋ 献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="285" title="No.285">杀生院祈荒</li></ul>
+          </li>
+          <li class="combination" data-combination="100010001">
+            <h4>来自NFF的爱 ＋ 秘密任务 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="478" title="No.478">莉莉丝</li></ul>
+          </li>
+          <li class="combination" data-combination="100010010">
+            <h4>来自NFF的爱 ＋ 秘密任务 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="205" title="No.205">伊凡雷帝</li></ul>
+          </li>
+          <li class="combination" data-combination="100100001">
+            <h4>来自NFF的爱 ＋ 手稿之翼 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="477" title="No.477">比肖内</li></ul>
+          </li>
+          <li class="combination" data-combination="100100010">
+            <h4>来自NFF的爱 ＋ 手稿之翼 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="62" title="No.62">玉藻前</li></ul>
+          </li>
+          <li class="combination" data-combination="100101000">
+            <h4>来自NFF的爱 ＋ 手稿之翼 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="307" title="No.307">克莱恩小姐</li></ul>
+          </li>
+          <li class="combination" data-combination="110000001">
+            <h4>来自NFF的爱 ＋ 迦勒底之晨 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="148" title="No.148">豹人</li></ul>
+          </li>
+          <li class="combination" data-combination="110000010">
+            <h4>来自NFF的爱 ＋ 迦勒底之晨 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="421" title="No.421">BB迪拜</li></ul>
+          </li>
+          <li class="combination" data-combination="110001000">
+            <h4>来自NFF的爱 ＋ 迦勒底之晨 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="388" title="No.388">克洛伊·冯·爱因兹贝伦</li></ul>
+          </li>
+        </ol>
+      </section>
+      <section class="group" id="match-2" aria-labelledby="match-title-2">
+        <header class="group-head">
+          <h3 id="match-title-2">2 张生效</h3>
+          <p>165 骑 · 30 种组合</p>
+        </header>
+        <div class="column-labels" aria-hidden="true">
+          <span>礼装组合</span><div class="matrix"><span>NFF</span><span>晨</span><span>报告</span><span>术</span><span>骑</span><span>灵衣</span><span>新娘</span><span>异星</span><span>迦勒底</span></div><span>人数</span><span>从者名单</span>
+        </div>
+        <ol class="combinations" role="list">
+          <li class="combination" data-combination="001000100">
+            <h4>检查报告 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">28 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="4" title="No.4">阿尔托莉雅·潘德拉贡〔Lily〕</li><li data-servant-id="78" title="No.78">阿尔托莉雅·潘德拉贡〔Alter〕</li><li data-servant-id="97" title="No.97">南丁格尔</li><li data-servant-id="119" title="No.119">阿尔托莉雅·潘德拉贡</li><li data-servant-id="129" title="No.129">阿尔托莉雅·潘德拉贡</li><li data-servant-id="135" title="No.135">玛尔达</li><li data-servant-id="163" title="No.163">Meltryllis</li><li data-servant-id="177" title="No.177">尼托克丽丝</li><li data-servant-id="181" title="No.181">源赖光</li><li data-servant-id="190" title="No.190">机械伊丽亲</li><li data-servant-id="191" title="No.191">机械伊丽亲Ⅱ号机</li><li data-servant-id="214" title="No.214">瓦尔基里</li><li data-servant-id="228" title="No.228">秦良玉</li><li data-servant-id="232" title="No.232">布拉达曼特</li><li data-servant-id="245" title="No.245">拉克什米·芭伊</li><li data-servant-id="256" title="No.256">加雷斯</li><li data-servant-id="271" title="No.271">南丁格尔〔圣诞〕</li><li data-servant-id="325" title="No.325">芝诺比阿</li><li data-servant-id="337" title="No.337">征氏姐妹</li><li data-servant-id="368" title="No.368">布里托玛特</li><li data-servant-id="372" title="No.372">特拉洛克</li><li data-servant-id="374" title="No.374">女教皇若安</li><li data-servant-id="399" title="No.399">杂贺孙一</li><li data-servant-id="411" title="No.411">E－火玛丽</li><li data-servant-id="416" title="No.416">响＆千键</li><li data-servant-id="434" title="No.434">黑姬</li><li data-servant-id="438" title="No.438">梅塔特隆·贞德</li><li data-servant-id="464" title="No.464">芙萝拉</li></ul>
+          </li>
+          <li class="combination" data-combination="000000011">
+            <h4>异星之神 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">22 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="18" title="No.18">伊丽莎白·巴托里</li><li data-servant-id="22" title="No.22">罗穆路斯</li><li data-servant-id="44" title="No.44">剧院魅影</li><li data-servant-id="46" title="No.46">卡米拉</li><li data-servant-id="49" title="No.49">吕布奉先</li><li data-servant-id="52" title="No.52">弗拉德三世</li><li data-servant-id="54" title="No.54">卡利古拉</li><li data-servant-id="75" title="No.75">开膛手杰克</li><li data-servant-id="77" title="No.77">尼古拉·特斯拉</li><li data-servant-id="109" title="No.109">卫宫〔Assassin〕</li><li data-servant-id="116" title="No.116">茨木童子</li><li data-servant-id="134" title="No.134">清姬</li><li data-servant-id="157" title="No.157">卫宫〔Alter〕</li><li data-servant-id="185" title="No.185">望月千代女</li><li data-servant-id="197" title="No.197">阿蒂拉·the·San〔ta〕</li><li data-servant-id="217" title="No.217">茨木童子</li><li data-servant-id="221" title="No.221">女王梅芙</li><li data-servant-id="239" title="No.239">迦摩</li><li data-servant-id="260" title="No.260">莎乐美</li><li data-servant-id="311" title="No.311">妖精骑士崔斯坦</li><li data-servant-id="362" title="No.362">千利休</li><li data-servant-id="457" title="No.457">伊丽莎白·巴托里</li></ul>
+          </li>
+          <li class="combination" data-combination="000001010">
+            <h4>至诚的一针 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">12 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="43" title="No.43">夏尔·亨利·桑松</li><li data-servant-id="96" title="No.96">岩窟王</li><li data-servant-id="106" title="No.106">贞德〔Alter〕</li><li data-servant-id="161" title="No.161">土方岁三</li><li data-servant-id="210" title="No.210">冈田以藏</li><li data-servant-id="220" title="No.220">BB</li><li data-servant-id="235" title="No.235">李书文</li><li data-servant-id="297" title="No.297">芦屋道满</li><li data-servant-id="316" title="No.316">奥伯龙</li><li data-servant-id="346" title="No.346">詹姆斯·莫里亚蒂</li><li data-servant-id="408" title="No.408">耀星哈桑</li><li data-servant-id="437" title="No.437">但丁·阿利吉耶里</li></ul>
+          </li>
+          <li class="combination" data-combination="100000010">
+            <h4>来自NFF的爱 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">12 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="14" title="No.14">阿塔兰忒</li><li data-servant-id="147" title="No.147">戈耳工</li><li data-servant-id="158" title="No.158">黑森·罗伯</li><li data-servant-id="282" title="No.282">鬼女红叶</li><li data-servant-id="334" title="No.334">暗之高扬斯卡娅</li><li data-servant-id="376" title="No.376">幼体／提亚马特</li><li data-servant-id="377" title="No.377">所多玛之兽／德拉科</li><li data-servant-id="390" title="No.390">梅柳齐娜</li><li data-servant-id="429" title="No.429">娄希</li><li data-servant-id="458" title="No.458">终结之伊丽莎白</li><li data-servant-id="471" title="No.471">阿斯卡拉福斯</li><li data-servant-id="479" title="No.479">Kingprotea·Alter</li></ul>
+          </li>
+          <li class="combination" data-combination="000001001">
+            <h4>至诚的一针 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">10 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="5" title="No.5">尼禄·克劳狄乌斯</li><li data-servant-id="6" title="No.6">齐格飞</li><li data-servant-id="8" title="No.8">阿蒂拉</li><li data-servant-id="15" title="No.15">尤瑞艾莉</li><li data-servant-id="76" title="No.76">莫德雷德</li><li data-servant-id="189" title="No.189">刑部姬</li><li data-servant-id="261" title="No.261">宫本武藏</li><li data-servant-id="294" title="No.294">织田信胜</li><li data-servant-id="428" title="No.428">梵高〔矿工〕</li><li data-servant-id="456" title="No.456">近藤勇</li></ul>
+          </li>
+          <li class="combination" data-combination="000100001">
+            <h4>手稿之翼 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">10 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="80" title="No.80">查尔斯·巴贝奇</li><li data-servant-id="111" title="No.111">爱丽丝菲尔〔天之衣〕</li><li data-servant-id="175" title="No.175">尼禄·克劳狄乌斯</li><li data-servant-id="192" title="No.192">喀耳刻</li><li data-servant-id="215" title="No.215">斯卡哈·斯卡蒂</li><li data-servant-id="258" title="No.258">陈宫</li><li data-servant-id="319" title="No.319">夏洛特·科黛</li><li data-servant-id="327" title="No.327">出云阿国</li><li data-servant-id="348" title="No.348">张角</li><li data-servant-id="404" title="No.404">由井正雪</li></ul>
+          </li>
+          <li class="combination" data-combination="001001000">
+            <h4>检查报告 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">9 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="51" title="No.51">坂田金时</li><li data-servant-id="85" title="No.85">迦尔纳</li><li data-servant-id="93" title="No.93">天草四郎</li><li data-servant-id="121" title="No.121">兰斯洛特</li><li data-servant-id="122" title="No.122">崔斯坦</li><li data-servant-id="123" title="No.123">高文</li><li data-servant-id="160" title="No.160">亚瑟·潘德拉贡〔Prototype〕</li><li data-servant-id="227" title="No.227">兰陵王</li><li data-servant-id="313" title="No.313">珀西瓦尔</li></ul>
+          </li>
+          <li class="combination" data-combination="000000110">
+            <h4>献给幸福的新娘 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">8 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="110" title="No.110">百貌哈桑</li><li data-servant-id="170" title="No.170">武则天</li><li data-servant-id="199" title="No.199">塞弥拉弥斯</li><li data-servant-id="230" title="No.230">虞美人</li><li data-servant-id="288" title="No.288">虞美人</li><li data-servant-id="289" title="No.289">阿比盖尔·威廉姆斯〔夏〕</li><li data-servant-id="403" title="No.403">源赖光／丑御前</li><li data-servant-id="443" title="No.443">E－星玛丽</li></ul>
+          </li>
+          <li class="combination" data-combination="000010001">
+            <h4>秘密任务 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">6 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="118" title="No.118">奥斯曼狄斯</li><li data-servant-id="132" title="No.132">莫德雷德</li><li data-servant-id="326" title="No.326">伊丽莎白·巴托里〔灰姑娘〕</li><li data-servant-id="366" title="No.366">黄飞虎</li><li data-servant-id="401" title="No.401">尼莫〔圣诞〕</li><li data-servant-id="446" title="No.446">克里姆希尔德</li></ul>
+          </li>
+          <li class="combination" data-combination="000001100">
+            <h4>至诚的一针 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">5 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="164" title="No.164">Passionlip</li><li data-servant-id="359" title="No.359">斯露德</li><li data-servant-id="360" title="No.360">希露德</li><li data-servant-id="361" title="No.361">奥特琳德</li><li data-servant-id="465" title="No.465">得墨忒耳</li></ul>
+          </li>
+          <li class="combination" data-combination="100000001">
+            <h4>来自NFF的爱 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">5 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="270" title="No.270">阿斯托尔福</li><li data-servant-id="310" title="No.310">妖精骑士高文</li><li data-servant-id="391" title="No.391">UDK－巴格斯特</li><li data-servant-id="433" title="No.433">比肖内</li><li data-servant-id="447" title="No.447">呼延灼</li></ul>
+          </li>
+          <li class="combination" data-combination="100001000">
+            <h4>来自NFF的爱 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="91" title="No.91">两仪式</li><li data-servant-id="174" title="No.174">保罗·班扬</li><li data-servant-id="448" title="No.448">玉兔</li><li data-servant-id="481" title="No.481">哈贝特洛特</li></ul>
+          </li>
+          <li class="combination" data-combination="000010010">
+            <h4>秘密任务 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="172" title="No.172">克里斯托弗·哥伦布</li><li data-servant-id="263" title="No.263">卡米拉</li><li data-servant-id="397" title="No.397">武田晴信</li></ul>
+          </li>
+          <li class="combination" data-combination="000011000">
+            <h4>秘密任务 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="206" title="No.206">阿喀琉斯</li><li data-servant-id="273" title="No.273">曼迪卡尔多</li><li data-servant-id="277" title="No.277">奥德修斯</li></ul>
+          </li>
+          <li class="combination" data-combination="000100010">
+            <h4>手稿之翼 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="31" title="No.31">美狄亚</li><li data-servant-id="36" title="No.36">沃尔夫冈·阿马德乌斯·莫扎特</li><li data-servant-id="284" title="No.284">阿尔托莉雅·卡斯特</li></ul>
+          </li>
+          <li class="combination" data-combination="001010000">
+            <h4>检查报告 ＋ 秘密任务</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="24" title="No.24">乔尔乔斯</li><li data-servant-id="115" title="No.115">坂田金时</li><li data-servant-id="342" title="No.342">君士坦丁十一世</li></ul>
+          </li>
+          <li class="combination" data-combination="010000001">
+            <h4>迦勒底之晨 ＋ 迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="92" title="No.92">两仪式</li><li data-servant-id="137" title="No.137">克洛伊·冯·爱因兹贝伦</li><li data-servant-id="302" title="No.302">千子村正</li></ul>
+          </li>
+          <li class="combination" data-combination="010000100">
+            <h4>迦勒底之晨 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="283" title="No.283">宇津见绘里濑</li><li data-servant-id="356" title="No.356">宇津见绘里濑</li><li data-servant-id="383" title="No.383">杜尔伽</li></ul>
+          </li>
+          <li class="combination" data-combination="000101000">
+            <h4>手稿之翼 ＋ 至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="38" title="No.38">库·丘林</li><li data-servant-id="249" title="No.249">阿斯克勒庇俄斯</li></ul>
+          </li>
+          <li class="combination" data-combination="010000010">
+            <h4>迦勒底之晨 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="281" title="No.281">旅行者</li><li data-servant-id="351" title="No.351">Archetype：Earth</li></ul>
+          </li>
+          <li class="combination" data-combination="100010000">
+            <h4>来自NFF的爱 ＋ 秘密任务</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="231" title="No.231">赤兔马</li><li data-servant-id="332" title="No.332">多布雷尼亚·尼基季奇</li></ul>
+          </li>
+          <li class="combination" data-combination="100100000">
+            <h4>来自NFF的爱 ＋ 手稿之翼</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">2 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="340" title="No.340">大黑天</li><li data-servant-id="462" title="No.462">花咲翁</li></ul>
+          </li>
+          <li class="combination" data-combination="000010100">
+            <h4>秘密任务 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="349" title="No.349">曲亭马琴</li></ul>
+          </li>
+          <li class="combination" data-combination="000100100">
+            <h4>手稿之翼 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="169" title="No.169">山鲁佐德</li></ul>
+          </li>
+          <li class="combination" data-combination="001000010">
+            <h4>检查报告 ＋ 异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="328" title="No.328">谜之兰丸X</li></ul>
+          </li>
+          <li class="combination" data-combination="001100000">
+            <h4>检查报告 ＋ 手稿之翼</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="152" title="No.152">所罗门</li></ul>
+          </li>
+          <li class="combination" data-combination="010010000">
+            <h4>迦勒底之晨 ＋ 秘密任务</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="241" title="No.241">司马懿〔莱妮丝〕</li></ul>
+          </li>
+          <li class="combination" data-combination="010100000">
+            <h4>迦勒底之晨 ＋ 手稿之翼</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="37" title="No.37">诸葛孔明〔埃尔梅罗Ⅱ世〕</li></ul>
+          </li>
+          <li class="combination" data-combination="100000100">
+            <h4>来自NFF的爱 ＋ 献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="265" title="No.265">阿尔托莉雅·潘德拉贡</li></ul>
+          </li>
+          <li class="combination" data-combination="101000000">
+            <h4>来自NFF的爱 ＋ 检查报告</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">1 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="347" title="No.347">堂·吉诃德</li></ul>
+          </li>
+        </ol>
+      </section>
+      <section class="group" id="match-1" aria-labelledby="match-title-1">
+        <header class="group-head">
+          <h3 id="match-title-1">1 张生效</h3>
+          <p>139 骑 · 9 种组合</p>
+        </header>
+        <div class="column-labels" aria-hidden="true">
+          <span>礼装组合</span><div class="matrix"><span>NFF</span><span>晨</span><span>报告</span><span>术</span><span>骑</span><span>灵衣</span><span>新娘</span><span>异星</span><span>迦勒底</span></div><span>人数</span><span>从者名单</span>
+        </div>
+        <ol class="combinations" role="list">
+          <li class="combination" data-combination="000000001">
+            <h4>迦勒底之人</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="hit" title="迦勒底之人 · 生效">●</span></div>
+            <p class="row-count">39 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="12" title="No.12">吉尔伽美什</li><li data-servant-id="16" title="No.16">阿拉什</li><li data-servant-id="19" title="No.19">武藏坊弁庆</li><li data-servant-id="41" title="No.41">斯忒诺</li><li data-servant-id="42" title="No.42">荆轲</li><li data-servant-id="45" title="No.45">玛塔·哈丽</li><li data-servant-id="47" title="No.47">赫拉克勒斯</li><li data-servant-id="57" title="No.57">血斧埃里克</li><li data-servant-id="60" title="No.60">俄里翁</li><li data-servant-id="82" title="No.82">弗兰肯斯坦</li><li data-servant-id="89" title="No.89">贝奥武夫</li><li data-servant-id="90" title="No.90">尼禄·克劳狄乌斯〔新娘〕</li><li data-servant-id="95" title="No.95">幼吉尔</li><li data-servant-id="105" title="No.105">比利小子</li><li data-servant-id="114" title="No.114">源赖光</li><li data-servant-id="131" title="No.131">安妮·伯妮＆玛莉·瑞德</li><li data-servant-id="138" title="No.138">伊丽莎白·巴托里〔勇者〕</li><li data-servant-id="141" title="No.141">贞德·Alter·Santa·Lily</li><li data-servant-id="153" title="No.153">宫本武藏</li><li data-servant-id="162" title="No.162">茶茶</li><li data-servant-id="178" title="No.178">织田信长</li><li data-servant-id="180" title="No.180">海伦娜·布拉瓦茨基</li><li data-servant-id="219" title="No.219">贞德〔Alter〕</li><li data-servant-id="248" title="No.248">马嘶</li><li data-servant-id="251" title="No.251">森长可</li><li data-servant-id="264" title="No.264">葛饰北斋</li><li data-servant-id="269" title="No.269">灾星简</li><li data-servant-id="272" title="No.272">超人俄里翁</li><li data-servant-id="276" title="No.276">清少纳言</li><li data-servant-id="278" title="No.278">狄俄斯库里</li><li data-servant-id="280" title="No.280">罗穆路斯·奎里努斯</li><li data-servant-id="304" title="No.304">鬼一法眼</li><li data-servant-id="306" title="No.306">伽拉忒亚</li><li data-servant-id="318" title="No.318">阿纳斯塔西娅＆维</li><li data-servant-id="323" title="No.323">清少纳言</li><li data-servant-id="345" title="No.345">克里姆希尔德</li><li data-servant-id="375" title="No.375">高杉晋作</li><li data-servant-id="378" title="No.378">洛库斯塔</li><li data-servant-id="384" title="No.384">美杜莎</li></ul>
+          </li>
+          <li class="combination" data-combination="000000010">
+            <h4>异星之神</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="hit" title="异星之神 · 生效">●</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">37 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="39" title="No.39">佐佐木小次郎</li><li data-servant-id="40" title="No.40">咒腕哈桑</li><li data-servant-id="102" title="No.102">李书文</li><li data-servant-id="107" title="No.107">安哥拉曼纽</li><li data-servant-id="133" title="No.133">斯卡哈</li><li data-servant-id="149" title="No.149">提亚马特</li><li data-servant-id="154" title="No.154">“山中老人”</li><li data-servant-id="155" title="No.155">谜之女主角X〔Alter〕</li><li data-servant-id="165" title="No.165">铃鹿御前</li><li data-servant-id="167" title="No.167">杀生院祈荒</li><li data-servant-id="168" title="No.168">BeastⅢ／R</li><li data-servant-id="173" title="No.173">夏洛克·福尔摩斯</li><li data-servant-id="195" title="No.195">阿比盖尔·威廉姆斯</li><li data-servant-id="204" title="No.204">安东尼奥·萨列里</li><li data-servant-id="212" title="No.212">拿破仑</li><li data-servant-id="240" title="No.240">BeastⅢ／L</li><li data-servant-id="279" title="No.279">凯妮斯</li><li data-servant-id="295" title="No.295">梵高</li><li data-servant-id="303" title="No.303">平景清</li><li data-servant-id="308" title="No.308">谜之偶像X〔Alter〕</li><li data-servant-id="321" title="No.321">迦摩</li><li data-servant-id="324" title="No.324">雅克·德·莫莱</li><li data-servant-id="333" title="No.333">BeastⅣ</li><li data-servant-id="367" title="No.367">九纹龙伊丽莎</li><li data-servant-id="369" title="No.369">格里戈里·拉斯普京</li><li data-servant-id="370" title="No.370">尼托克丽丝〔Alter〕</li><li data-servant-id="380" title="No.380">果心居士</li><li data-servant-id="382" title="No.382">难敌</li><li data-servant-id="386" title="No.386">阿尔托莉雅·卡斯特</li><li data-servant-id="389" title="No.389">诺克娜蕾·雅兰杜</li><li data-servant-id="392" title="No.392">凯特·库·米可科尔</li><li data-servant-id="407" title="No.407">玛丽·安托瓦内特〔Alter〕</li><li data-servant-id="409" title="No.409">岩窟王　基督山</li><li data-servant-id="423" title="No.423">谜之女主角XX〔Alter〕</li><li data-servant-id="459" title="No.459">所罗门</li><li data-servant-id="469" title="No.469">无地王约翰</li><li data-servant-id="474" title="No.474">哈桑·萨巴赫</li></ul>
+          </li>
+          <li class="combination" data-combination="001000000">
+            <h4>检查报告</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="hit" title="检查报告 · 生效">●</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">17 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="9" title="No.9">吉尔·德·雷</li><li data-servant-id="81" title="No.81">亨利·杰基尔＆海德</li><li data-servant-id="101" title="No.101">罗摩</li><li data-servant-id="140" title="No.140">弗拉德三世〔EXTRA〕</li><li data-servant-id="207" title="No.207">喀戎</li><li data-servant-id="229" title="No.229">始皇帝</li><li data-servant-id="246" title="No.246">威廉·退尔</li><li data-servant-id="254" title="No.254">伊阿宋</li><li data-servant-id="301" title="No.301">迦尔纳〔圣诞〕</li><li data-servant-id="344" title="No.344">罗兰</li><li data-servant-id="363" title="No.363">山南敬助</li><li data-servant-id="381" title="No.381">怖军</li><li data-servant-id="396" title="No.396">忒修斯</li><li data-servant-id="427" title="No.427">图坦卡蒙</li><li data-servant-id="439" title="No.439">阿育王</li><li data-servant-id="454" title="No.454">藤堂平助</li><li data-servant-id="466" title="No.466">雅克·德·莫莱</li></ul>
+          </li>
+          <li class="combination" data-combination="000001000">
+            <h4>至诚的一针</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="hit" title="至诚的一针 · 生效">●</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">11 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="11" title="No.11">卫宫</li><li data-servant-id="13" title="No.13">罗宾汉</li><li data-servant-id="68" title="No.68">冲田总司</li><li data-servant-id="84" title="No.84">阿周那</li><li data-servant-id="143" title="No.143">恩奇都</li><li data-servant-id="209" title="No.209">冲田总司〔Alter〕</li><li data-servant-id="213" title="No.213">齐格鲁德</li><li data-servant-id="293" title="No.293">斋藤一</li><li data-servant-id="357" title="No.357">斯卡哈·斯卡蒂</li><li data-servant-id="393" title="No.393">旺吉娜</li><li data-servant-id="455" title="No.455">原田左之助</li></ul>
+          </li>
+          <li class="combination" data-combination="000100000">
+            <h4>手稿之翼</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="hit" title="手稿之翼 · 生效">●</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">11 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="33" title="No.33">汉斯·克里斯蒂安·安徒生</li><li data-servant-id="34" title="No.34">威廉·莎士比亚</li><li data-servant-id="74" title="No.74">童谣</li><li data-servant-id="103" title="No.103">托马斯·爱迪生</li><li data-servant-id="104" title="No.104">杰罗尼莫</li><li data-servant-id="194" title="No.194">示巴女王</li><li data-servant-id="201" title="No.201">阿纳斯塔西娅</li><li data-servant-id="203" title="No.203">阿维斯布隆</li><li data-servant-id="208" title="No.208">齐格</li><li data-servant-id="237" title="No.237">紫式部</li><li data-servant-id="435" title="No.435">小野小町</li></ul>
+          </li>
+          <li class="combination" data-combination="000010000">
+            <h4>秘密任务</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="hit" title="秘密任务 · 生效">●</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">10 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="26" title="No.26">布狄卡</li><li data-servant-id="28" title="No.28">亚历山大</li><li data-servant-id="108" title="No.108">伊斯坎达尔</li><li data-servant-id="211" title="No.211">坂本龙马</li><li data-servant-id="274" title="No.274">欧罗巴</li><li data-servant-id="291" title="No.291">紫式部</li><li data-servant-id="315" title="No.315">哈贝特洛特</li><li data-servant-id="322" title="No.322">凯妮斯</li><li data-servant-id="331" title="No.331">太公望</li><li data-servant-id="387" title="No.387">铃鹿御前〔暑假〕</li></ul>
+          </li>
+          <li class="combination" data-combination="000000100">
+            <h4>献给幸福的新娘</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="hit" title="献给幸福的新娘 · 生效">●</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">7 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="69" title="No.69">织田信长</li><li data-servant-id="139" title="No.139">克娄巴特拉</li><li data-servant-id="216" title="No.216">贞德</li><li data-servant-id="320" title="No.320">莱昂纳多·达·芬奇</li><li data-servant-id="354" title="No.354">加雷斯</li><li data-servant-id="445" title="No.445">Passionlip</li><li data-servant-id="470" title="No.470">乌尔德</li></ul>
+          </li>
+          <li class="combination" data-combination="100000000">
+            <h4>来自NFF的爱</h4>
+            <div class="matrix" aria-hidden="true"><span class="hit" title="来自NFF的爱 · 生效">●</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">4 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="128" title="No.128">玉藻前</li><li data-servant-id="419" title="No.419">多布雷尼亚·尼基季奇</li><li data-servant-id="451" title="No.451">热内斯·克莱恩</li><li data-servant-id="463" title="No.463">蛇女房</li></ul>
+          </li>
+          <li class="combination" data-combination="010000000">
+            <h4>迦勒底之晨</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="hit" title="迦勒底之晨 · 生效">●</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">3 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="286" title="No.286">伊莉雅丝菲尔·冯·爱因兹贝伦</li><li data-servant-id="336" title="No.336">马纳南·麦克·利尔〔巴泽特〕</li><li data-servant-id="414" title="No.414">静希草十郎</li></ul>
+          </li>
+        </ol>
+      </section>
+      <section class="group" id="match-0" aria-labelledby="match-title-0">
+        <header class="group-head">
+          <h3 id="match-title-0">0 张生效</h3>
+          <p>68 骑 · 1 种组合</p>
+        </header>
+        <div class="column-labels" aria-hidden="true">
+          <span>礼装组合</span><div class="matrix"><span>NFF</span><span>晨</span><span>报告</span><span>术</span><span>骑</span><span>灵衣</span><span>新娘</span><span>异星</span><span>迦勒底</span></div><span>人数</span><span>从者名单</span>
+        </div>
+        <ol class="combinations" role="list">
+          <li class="combination" data-combination="000000000">
+            <h4>无匹配礼装</h4>
+            <div class="matrix" aria-hidden="true"><span class="miss" title="来自NFF的爱 · 未生效">·</span><span class="miss" title="迦勒底之晨 · 未生效">·</span><span class="miss" title="检查报告 · 未生效">·</span><span class="miss" title="手稿之翼 · 未生效">·</span><span class="miss" title="秘密任务 · 未生效">·</span><span class="miss" title="至诚的一针 · 未生效">·</span><span class="miss" title="献给幸福的新娘 · 未生效">·</span><span class="miss" title="异星之神 · 未生效">·</span><span class="miss" title="迦勒底之人 · 未生效">·</span></div>
+            <p class="row-count">68 骑</p>
+            <ul class="servants" role="list" aria-label="从者名单"><li data-servant-id="7" title="No.7">盖乌斯·尤利乌斯·恺撒</li><li data-servant-id="10" title="No.10">骑士迪昂</li><li data-servant-id="17" title="No.17">库·丘林</li><li data-servant-id="20" title="No.20">库·丘林〔Prototype〕</li><li data-servant-id="21" title="No.21">列奥尼达一世</li><li data-servant-id="48" title="No.48">兰斯洛特</li><li data-servant-id="50" title="No.50">斯巴达克斯</li><li data-servant-id="55" title="No.55">大流士三世</li><li data-servant-id="63" title="No.63">大卫</li><li data-servant-id="64" title="No.64">赫克托耳</li><li data-servant-id="71" title="No.71">迪尔姆德·奥迪那</li><li data-servant-id="72" title="No.72">弗格斯·马克·罗伊</li><li data-servant-id="83" title="No.83">所罗门</li><li data-servant-id="87" title="No.87">芬恩·麦克库尔</li><li data-servant-id="88" title="No.88">布伦希尔德</li><li data-servant-id="125" title="No.125">俵藤太</li><li data-servant-id="146" title="No.146">美杜莎</li><li data-servant-id="151" title="No.151">盖提亚</li><li data-servant-id="166" title="No.166">BB</li><li data-servant-id="176" title="No.176">弗兰肯斯坦</li><li data-servant-id="184" title="No.184">巴御前</li><li data-servant-id="186" title="No.186">宝藏院胤舜</li><li data-servant-id="187" title="No.187">柳生但马守宗矩</li><li data-servant-id="188" title="No.188">加藤段藏</li><li data-servant-id="193" title="No.193">哪吒</li><li data-servant-id="198" title="No.198">葛饰北斋</li><li data-servant-id="218" title="No.218">牛若丸</li><li data-servant-id="223" title="No.223">迪尔姆德·奥迪那</li><li data-servant-id="224" title="No.224">志度内</li><li data-servant-id="226" title="No.226">项羽</li><li data-servant-id="250" title="No.250">织田信长</li><li data-servant-id="255" title="No.255">帕里斯</li><li data-servant-id="259" title="No.259">夏洛特·科黛</li><li data-servant-id="262" title="No.262">刑部姬</li><li data-servant-id="267" title="No.267">冲田·J·总司</li><li data-servant-id="275" title="No.275">杨贵妃</li><li data-servant-id="287" title="No.287">布伦希尔德</li><li data-servant-id="290" title="No.290">巴御前</li><li data-servant-id="292" title="No.292">卑弥呼</li><li data-servant-id="298" title="No.298">渡边纲</li><li data-servant-id="317" title="No.317">冲田总司〔Alter〕</li><li data-servant-id="329" title="No.329">坂本龙马</li><li data-servant-id="335" title="No.335">赫费斯提翁</li><li data-servant-id="338" title="No.338">太岁星君</li><li data-servant-id="339" title="No.339">超级班扬</li><li data-servant-id="341" title="No.341">玛丽·安宁</li><li data-servant-id="350" title="No.350">源为朝</li><li data-servant-id="352" title="No.352">徐福</li><li data-servant-id="353" title="No.353">阿瓦隆女士</li><li data-servant-id="379" title="No.379">瑟坦特</li><li data-servant-id="394" title="No.394">托勒密</li><li data-servant-id="395" title="No.395">杉谷善住坊</li><li data-servant-id="398" title="No.398">永仓新八</li><li data-servant-id="400" title="No.400">上杉谦信</li><li data-servant-id="402" title="No.402">大和武尊</li><li data-servant-id="405" title="No.405">宫本伊织</li><li data-servant-id="410" title="No.410">亚历山德罗·迪·卡利奥斯特罗</li><li data-servant-id="412" title="No.412">E－水玛丽</li><li data-servant-id="417" title="No.417">埃列什基伽勒</li><li data-servant-id="420" title="No.420">徐福</li><li data-servant-id="424" title="No.424">岸波白野</li><li data-servant-id="425" title="No.425">岸波白野</li><li data-servant-id="430" title="No.430">阿比盖尔·威廉姆斯〔圣诞〕</li><li data-servant-id="432" title="No.432">理查一世</li><li data-servant-id="436" title="No.436">E－宏玛丽</li><li data-servant-id="442" title="No.442">因陀罗</li><li data-servant-id="460" title="No.460">马里斯·迦勒底亚斯</li><li data-servant-id="480" title="No.480">小野小町</li></ul>
+          </li>
+        </ol>
+      </section>
+    </section>
+
+    <section id="conditional" aria-labelledby="conditional-title">
+      <div class="section-head"><h2 id="conditional-title">条件形态变化</h2><a href="#top">回到页首 ↑</a></div>
+      <p class="section-note">上方分布以每位从者的常驻特性计算。这里列出 3 条会改变命中组合的形态。</p>
+      <article class="variant" data-conditional-servant="416">
+        <header><h3>响＆千键</h3><p>No.416 · (战斗形象1 2)</p></header>
+        <dl>
+          <div><dt>常驻组合</dt><dd>检查报告 ＋ 献给幸福的新娘</dd></div>
+          <div><dt>条件组合</dt><dd>迦勒底之晨 ＋ 检查报告 ＋ 献给幸福的新娘</dd></div>
+          <div><dt>新增命中</dt><dd class="added">迦勒底之晨</dd></div>
+          <div><dt>失去命中</dt><dd>无</dd></div>
+        </dl>
+      </article>
+      <article class="variant" data-conditional-servant="444">
+        <header><h3>U－奥尔加玛丽</h3><p>No.444 · (战斗形象3)</p></header>
+        <dl>
+          <div><dt>常驻组合</dt><dd>检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘 ＋ 异星之神</dd></div>
+          <div><dt>条件组合</dt><dd>迦勒底之晨 ＋ 检查报告 ＋ 至诚的一针 ＋ 献给幸福的新娘 ＋ 异星之神</dd></div>
+          <div><dt>新增命中</dt><dd class="added">迦勒底之晨</dd></div>
+          <div><dt>失去命中</dt><dd>无</dd></div>
+        </dl>
+      </article>
+      <article class="variant" data-conditional-servant="448">
+        <header><h3>玉兔</h3><p>No.448 · (战斗形象1 2 灵衣)</p></header>
+        <dl>
+          <div><dt>常驻组合</dt><dd>来自NFF的爱 ＋ 至诚的一针</dd></div>
+          <div><dt>条件组合</dt><dd>来自NFF的爱 ＋ 迦勒底之晨 ＋ 至诚的一针</dd></div>
+          <div><dt>新增命中</dt><dd class="added">迦勒底之晨</dd></div>
+          <div><dt>失去命中</dt><dd>无</dd></div>
+        </dl>
+      </article>
+    </section>
+    <footer>从者特性与礼装效果采用本地 Mooncell 数据快照。 <a href="#top">回到页首 ↑</a></footer>
+  </main>
+</body>
+</html>
