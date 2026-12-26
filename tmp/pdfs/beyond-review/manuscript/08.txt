@@ -1,0 +1,50 @@
+Figure 1: Empirical distributions of pairwise MI values computed for Mc and Lc in the compact
+high-discriminability regime.
+Thus nearby embedded points define edges, and each clique in the 1-skeleton is filled by a
+simplex Zomorodian (2010). Persistent homology tracks how topological features appear and
+disappear along this filtration.
+Definition 4.6 (Persistence diagram and summaries). The p-dimensional persistence diagram
+Dp of a filtration is the multiset of birth–death pairs (b, δ) for p-dimensional homology classes.
+For one-dimensional summaries, let Dfin
+1
+denote the submultiset of pairs in D1 with δ < ∞. We
+use the number of finite H1 features, counted with multiplicity,
+N(D1) = |Dfin
+1 |,
+the total persistence
+P(D1) =
+∑︂
+(b,δ)∈Dfin
+1
+(δ −b),
+and the maximal lifetime
+M(D1) =
+{︄
+max(b,δ)∈Dfin
+1 (δ −b),
+Dfin
+1
+̸= ∅,
+0,
+Dfin
+1
+= ∅.
+In the present setting, H0 describes connected components, whereas H1 describes one-
+dimensional loops. Therefore, points far from the diagonal δ = b correspond to structures that
+persist over a wide range of scales, while points close to the diagonal correspond to short-lived
+features that are less stable.
+We apply the topological analysis to the compact high-discriminability regime. For each state
+class c, we compare two sets of regions: the set Mc of significant regions and the set Lc of
+low-weight regions. This allows us to analyze and compare the temporal structure of regions
+that are important for classification with regions that contribute minimally to the decoding task.
+For every subject and every region from Mc or Lc, we use time series ⃗xi and construct the
+delay embedding with fixed parameters d = 3, τ = 2, and stride equal to 1. We then compute
+persistence diagrams up to dimension 1 for the Vietoris–Rips filtration, using the Euclidean
+metric on the embedded point cloud.
+These parameters were chosen to balance interpretability, stability, and computational cost.
+The choice d = 3 gives a low-dimensional delay reconstruction in which nontrivial H1 features
+can occur, while keeping the point cloud small. The delay τ = 2 separates adjacent coordinates
+while preserving a sufficiently large number of embedded points for each regional signal. Unit
+stride retains the full temporal resolution of the original data. We restricted the analysis to
+H0 and H1 because these are the most interpretable topological characteristics for short and
+8

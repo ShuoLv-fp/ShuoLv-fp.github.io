@@ -1,0 +1,1381 @@
+[
+  {
+    "index": 1,
+    "reference": "Anderson, K. L., Anderson, J. S., Palande, S., and Wang, B. (2018). Topological data analysis of functional MRI connectivity in time and space domains. In Connectomics in NeuroImaging, volume 11083, pages 67–77. Springer.",
+    "crossref": {
+      "query_title": "Topological data analysis of functional MRI connectivity in time and space domains",
+      "match_title": "Topological Data Analysis of Functional MRI Connectivity in Time and Space Domains",
+      "similarity": 1.0,
+      "DOI": "10.1007/978-3-030-00755-3_8",
+      "authors": [
+        "Anderson",
+        "Anderson",
+        "Palande",
+        "Wang"
+      ],
+      "published": [
+        2018
+      ],
+      "container": "Lecture Notes in Computer Science",
+      "volume": null,
+      "issue": null,
+      "page": "67-77",
+      "article-number": null,
+      "type": "book-chapter"
+    }
+  },
+  {
+    "index": 2,
+    "reference": "Barch, D. M., Burgess, G. C., Harms, M. P., Petersen, S. E., Schlaggar, B. L., Corbetta, M., Glasser, M. F., Curtiss, S., Dixit, S., Feldt, C., Nolan, D., Bryant, E., Hartley, T., Footer, O., Bjork, J. M., Poldrack, R., Smith, S., Johansen-Berg, H., Snyder, A. Z., and Van Essen, D. C. (2013). Function in the human connectome: Task-fMRI and individual differences in behavior. NeuroImage, 80:169–189.",
+    "crossref": {
+      "query_title": "Function in the human connectome: Task-fMRI and individual differences in behavior",
+      "match_title": "Function in the human connectome: Task-fMRI and individual differences in behavior",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.neuroimage.2013.05.033",
+      "authors": [
+        "Barch",
+        "Burgess",
+        "Harms",
+        "Petersen",
+        "Schlaggar",
+        "Corbetta",
+        "Glasser",
+        "Curtiss",
+        "Dixit",
+        "Feldt",
+        "Nolan",
+        "Bryant",
+        "Hartley",
+        "Footer",
+        "Bjork",
+        "Poldrack",
+        "Smith",
+        "Johansen-Berg",
+        "Snyder",
+        "Van Essen"
+      ],
+      "published": [
+        2013,
+        10
+      ],
+      "container": "NeuroImage",
+      "volume": "80",
+      "issue": null,
+      "page": "169-189",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 3,
+    "reference": "Bessadok, A., Mahjoub, M. A., and Rekik, I. (2023). Graph neural networks in network neuro- science. IEEE Transactions on Pattern Analysis and Machine Intelligence, 45(5):5833–5848.",
+    "crossref": {
+      "query_title": "Graph neural networks in network neuro- science",
+      "match_title": "Graph Neural Networks in Network Neuroscience",
+      "similarity": 0.989,
+      "DOI": "10.1109/tpami.2022.3209686",
+      "authors": [
+        "Bessadok",
+        "Mahjoub",
+        "Rekik"
+      ],
+      "published": [
+        2023,
+        5,
+        1
+      ],
+      "container": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "volume": "45",
+      "issue": "5",
+      "page": "5833-5848",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 4,
+    "reference": "Bounoua, M., Franzese, G., and Michiardi, P. (2024). SΩI: Score-based O-information estimation. In Proceedings of the 41st International Conference on Machine Learning.",
+    "crossref": {
+      "query_title": "SΩI: Score-based O-information estimation",
+      "match_title": "Prognostic score-based model averaging approach for propensity score estimation",
+      "similarity": 0.588,
+      "DOI": "10.1186/s12874-024-02350-y",
+      "authors": [
+        "Kabata",
+        "Stuart",
+        "Shintani"
+      ],
+      "published": [
+        2024,
+        10,
+        3
+      ],
+      "container": "BMC Medical Research Methodology",
+      "volume": "24",
+      "issue": "1",
+      "page": null,
+      "article-number": "228",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 5,
+    "reference": "Butakov, I., Semenenko, A., Kirova, V., Frolov, A., and Oseledets, I. (2025). FMMI: Flow matching mutual information estimation. arXiv preprint arXiv:2511.08552.",
+    "crossref": {
+      "query_title": "FMMI: Flow matching mutual information estimation",
+      "match_title": "Mutual Information Estimation",
+      "similarity": 0.753,
+      "DOI": "10.1017/cbo9781139035613.015",
+      "authors": [],
+      "published": [
+        2012,
+        2,
+        20
+      ],
+      "container": "Density Ratio Estimation in Machine Learning",
+      "volume": null,
+      "issue": null,
+      "page": "163-190",
+      "article-number": null,
+      "type": "book-chapter"
+    }
+  },
+  {
+    "index": 6,
+    "reference": "Cassidy, B., Rae, C., and Solo, V. (2015). Brain activity: Conditional dissimilarity and persistent homology. In 2015 IEEE 12th International Symposium on Biomedical Imaging (ISBI), pages 1356–1359.",
+    "crossref": {
+      "query_title": "Brain activity: Conditional dissimilarity and persistent homology",
+      "match_title": "Brain activity: Conditional dissimilarity and persistent homology",
+      "similarity": 1.0,
+      "DOI": "10.1109/isbi.2015.7164127",
+      "authors": [
+        "Cassidy",
+        "Rae",
+        "Solo"
+      ],
+      "published": [
+        2015,
+        4
+      ],
+      "container": "2015 IEEE 12th International Symposium on Biomedical Imaging (ISBI)",
+      "volume": null,
+      "issue": null,
+      "page": "1356-1359",
+      "article-number": null,
+      "type": "proceedings-article"
+    }
+  },
+  {
+    "index": 7,
+    "reference": "Cover, T. M. and Thomas, J. A. (2005). Elements of Information Theory. John Wiley & Sons, Ltd.",
+    "crossref": {
+      "query_title": "Elements of Information Theory",
+      "match_title": "Elements of Information Theory",
+      "similarity": 1.0,
+      "DOI": "10.1002/9781118032770.ch6",
+      "authors": [],
+      "published": [
+        2001,
+        4,
+        2
+      ],
+      "container": "Average Case Analysis of Algorithms on Sequences",
+      "volume": null,
+      "issue": null,
+      "page": "149-210",
+      "article-number": null,
+      "type": "other"
+    }
+  },
+  {
+    "index": 8,
+    "reference": "Das, S., Anand, D. V., and Chung, M. K. (2023). Topological data analysis of human brain networks through order statistics. PLOS ONE, 18(3).",
+    "crossref": {
+      "query_title": "Topological data analysis of human brain networks through order statistics",
+      "match_title": "Topological Data Analysis of Human Brain Networks Through Order Statistics",
+      "similarity": 1.0,
+      "DOI": "10.1101/2022.04.06.487253",
+      "authors": [
+        "Das",
+        "Anand",
+        "Chung"
+      ],
+      "published": [
+        2022,
+        4,
+        8
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 9,
+    "reference": "Elam, J. S., Glasser, M. F., Harms, M. P., Sotiropoulos, S. N., Andersson, J. L. R., Burgess, G. C., Curtiss, S. W., Oostenveld, R., Larson-Prior, L. J., Schoffelen, J. M., Hodge, M. R., Cler, E. A., Marcus, D. M., Barch, D. M., Yacoub, E., Smith, S. M., Ugurbil, K., and Van Essen, D. C. (2021). The Human Connectome Project: A retrospective. NeuroImage, 244:118543.",
+    "crossref": {
+      "query_title": "The Human Connectome Project: A retrospective",
+      "match_title": "The Human Connectome Project: A retrospective",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.neuroimage.2021.118543",
+      "authors": [
+        "Elam",
+        "Glasser",
+        "Harms",
+        "Sotiropoulos",
+        "Andersson",
+        "Burgess",
+        "Curtiss",
+        "Oostenveld",
+        "Larson-Prior",
+        "Schoffelen",
+        "Hodge",
+        "Cler",
+        "Marcus",
+        "Barch",
+        "Yacoub",
+        "Smith",
+        "Ugurbil",
+        "Van Essen"
+      ],
+      "published": [
+        2021,
+        12
+      ],
+      "container": "NeuroImage",
+      "volume": "244",
+      "issue": null,
+      "page": "118543",
+      "article-number": "118543",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 10,
+    "reference": "Ellis, C. T., Lesnick, M., Henselman-Petrusek, G., Keller, B., and Cohen, J. D. (2019). Feasibility of topological data analysis for event-related fMRI. Network Neuroscience, 3(3):695–706.",
+    "crossref": {
+      "query_title": "Feasibility of topological data analysis for event-related fMRI",
+      "match_title": "Feasibility of Topological Data Analysis for event-related fMRI",
+      "similarity": 1.0,
+      "DOI": "10.1101/457747",
+      "authors": [
+        "Ellis",
+        "Lesnick",
+        "Henselman-Petrusek",
+        "Keller",
+        "Cohen"
+      ],
+      "published": [
+        2018,
+        10,
+        31
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 11,
+    "reference": "Galeano Munoz, S. P., Bounoua, M., Franzese, G., Michiardi, P., and Filippone, M. (2025). TENDE: Transfer entropy neural diffusion estimation. arXiv:2510.14096.",
+    "crossref": {
+      "query_title": "TENDE: Transfer entropy neural diffusion estimation",
+      "match_title": "Transfer Entropy Estimation via Copula",
+      "similarity": 0.614,
+      "DOI": "10.2991/mecs-17.2017.159",
+      "authors": [
+        "Tian"
+      ],
+      "published": [
+        2017
+      ],
+      "container": "Proceedings of the 2017 2nd International Conference on Machinery, Electronics and Control Simulation (MECS 2017)",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "proceedings-article"
+    }
+  },
+  {
+    "index": 12,
+    "reference": "Ganmor, E., Segev, R., and Schneidman, E. (2011). Sparse low-order interaction network underlies a highly correlated and learnable neural population code. Proceedings of the National Academy of Sciences, 108(23):9679–9684.",
+    "crossref": {
+      "query_title": "Sparse low-order interaction network underlies a highly correlated and learnable neural population code",
+      "match_title": "Sparse low-order interaction network underlies a highly correlated and learnable neural population code",
+      "similarity": 1.0,
+      "DOI": "10.1073/pnas.1019641108",
+      "authors": [
+        "Ganmor",
+        "Segev",
+        "Schneidman"
+      ],
+      "published": [
+        2011,
+        5,
+        20
+      ],
+      "container": "Proceedings of the National Academy of Sciences",
+      "volume": "108",
+      "issue": "23",
+      "page": "9679-9684",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 13,
+    "reference": "Gatica, M., Cofré, R., Mediano, P. A. M., Rosas, F. E., Orio, P., Diez, I., Swinnen, S. P., and Cortes, J. M. (2021). High-order interdependencies in the aging brain. Brain Connectivity, 11(9):734–744.",
+    "crossref": {
+      "query_title": "High-order interdependencies in the aging brain",
+      "match_title": "High-order interdependencies in the aging brain",
+      "similarity": 1.0,
+      "DOI": "10.1101/2020.03.17.995886",
+      "authors": [
+        "Gatica",
+        "Cofré",
+        "Mediano",
+        "Rosas",
+        "Orio",
+        "Diez",
+        "Swinnen",
+        "Cortes"
+      ],
+      "published": [
+        2020,
+        3,
+        18
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 14,
+    "reference": "Haufe, S., Meinecke, F., Görgen, K., Dähne, S., Haynes, J.-D., Blankertz, B., and Bießmann, F. (2014). On the interpretation of weight vectors of linear models in multivariate neuroimaging. NeuroImage, 87:96–110.",
+    "crossref": {
+      "query_title": "On the interpretation of weight vectors of linear models in multivariate neuroimaging",
+      "match_title": "On the interpretation of weight vectors of linear models in multivariate neuroimaging",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.neuroimage.2013.10.067",
+      "authors": [
+        "Haufe",
+        "Meinecke",
+        "Görgen",
+        "Dähne",
+        "Haynes",
+        "Blankertz",
+        "Bießmann"
+      ],
+      "published": [
+        2014,
+        2
+      ],
+      "container": "NeuroImage",
+      "volume": "87",
+      "issue": null,
+      "page": "96-110",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 15,
+    "reference": "Haynes, J.-D. and Rees, G. (2006). Decoding mental states from brain activity in humans. Nature Reviews Neuroscience, 7(7):523–534.",
+    "crossref": {
+      "query_title": "Decoding mental states from brain activity in humans",
+      "match_title": "Decoding mental states from brain activity in humans",
+      "similarity": 1.0,
+      "DOI": "10.1038/nrn1931",
+      "authors": [
+        "Haynes",
+        "Rees"
+      ],
+      "published": [
+        2006,
+        7,
+        1
+      ],
+      "container": "Nature Reviews Neuroscience",
+      "volume": "7",
+      "issue": "7",
+      "page": "523-534",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 16,
+    "reference": "Hlinka, J., Paluš, M., Vejmelka, M., Mantini, D., and Corbetta, M. (2011). Functional connectivity in resting-state fMRI: Is linear correlation sufficient? NeuroImage, 54(3):2218–2225.",
+    "crossref": {
+      "query_title": "Functional connectivity in resting-state fMRI: Is linear correlation sufficient? NeuroImage, 54(3):2218–2225",
+      "match_title": "Functional connectivity in resting-state fMRI: Is linear correlation sufficient?",
+      "similarity": 0.857,
+      "DOI": "10.1016/j.neuroimage.2010.08.042",
+      "authors": [
+        "Hlinka",
+        "Paluš",
+        "Vejmelka",
+        "Mantini",
+        "Corbetta"
+      ],
+      "published": [
+        2011,
+        2
+      ],
+      "container": "NeuroImage",
+      "volume": "54",
+      "issue": "3",
+      "page": "2218-2225",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 17,
+    "reference": "Human Connectome Project (2017). 1200 subjects data release reference manual. Washington University School of Medicine and University of Minnesota. https://www.humanconnectome. org/study/hcp-young-adult.",
+    "crossref": {
+      "query_title": "1200 subjects data release reference manual",
+      "match_title": "Genstat 5 Release 3 Reference Manual.",
+      "similarity": 0.734,
+      "DOI": "10.2307/2983543",
+      "authors": [
+        "Roger",
+        "Payne"
+      ],
+      "published": [
+        1994
+      ],
+      "container": "Journal of the Royal Statistical Society. Series A (Statistics in Society)",
+      "volume": "157",
+      "issue": "3",
+      "page": "508",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 18,
+    "reference": "Ince, R. A. A., Giordano, B. L., Kayser, C., Rousselet, G. A., Gross, J., and Schyns, P. G. (2017). A statistical framework for neuroimaging data analysis based on mutual information estimated via a Gaussian copula. Human Brain Mapping, 38(3):1541–1573.",
+    "crossref": {
+      "query_title": "A statistical framework for neuroimaging data analysis based on mutual information estimated via a Gaussian copula",
+      "match_title": "A statistical framework for neuroimaging data analysis based on mutual information estimated via a Gaussian copula",
+      "similarity": 1.0,
+      "DOI": "10.1101/043745",
+      "authors": [
+        "Ince",
+        "Giordano",
+        "Kayser",
+        "Rousselet",
+        "Gross",
+        "Schyns"
+      ],
+      "published": [
+        2016,
+        3,
+        16
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 19,
+    "reference": "Talesh Jafadideh, A. and Mohammadzadeh Asl, B. (2022). Topological analysis of brain dynamics in autism based on graph and persistent homology. Computers in Biology and Medicine, 150:106202.",
+    "crossref": {
+      "query_title": "Topological analysis of brain dynamics in autism based on graph and persistent homology",
+      "match_title": "Topological analysis of brain dynamics in autism based on graph and persistent homology",
+      "similarity": 1.0,
+      "DOI": "10.1101/2022.05.14.491959",
+      "authors": [
+        "Jafadideh",
+        "Asl"
+      ],
+      "published": [
+        2022,
+        5,
+        15
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 20,
+    "reference": "Kim, H., Hahm, J., Lee, H., Kang, E., Kang, H., and Lee, D. S. (2015). Brain networks engaged in audiovisual integration during speech perception revealed by persistent homology-based network filtration. Brain Connectivity, 5(4):245–258.",
+    "crossref": {
+      "query_title": "Brain networks engaged in audiovisual integration during speech perception revealed by persistent homology-based network filtration",
+      "match_title": "Brain Networks Engaged in Audiovisual Integration During Speech Perception Revealed by Persistent Homology-Based Network Filtration",
+      "similarity": 1.0,
+      "DOI": "10.1089/brain.2013.0218",
+      "authors": [
+        "Kim",
+        "Hahm",
+        "Lee",
+        "Kang",
+        "Kang",
+        "Lee"
+      ],
+      "published": [
+        2015,
+        5
+      ],
+      "container": "Brain Connectivity",
+      "volume": "5",
+      "issue": "4",
+      "page": "245-258",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 21,
+    "reference": "Kirova, V., Kadieva, D., Vlasenko, D., Blank, I. B., and Ratnikov, F. (2025). Decoding cognitive states from fMRI using classical machine learning and temporal dynamics analysis: An interpretable approach using the Human Connectome Project. bioRxiv 2026.05.29.728756.",
+    "crossref": {
+      "query_title": "Decoding cognitive states from fMRI using classical machine learning and temporal dynamics analysis: An interpretable approach using the Human Connectome Project",
+      "match_title": "Decoding Cognitive States from fMRI Using Classical Machine Learning and Temporal Dynamics Analysis: An Interpretable Approach Using the Human Connectome Project",
+      "similarity": 1.0,
+      "DOI": "10.64898/2026.05.29.728756",
+      "authors": [
+        "Kirova",
+        "Kadieva",
+        "Vlasenko",
+        "Ratnikov",
+        "Blank"
+      ],
+      "published": [
+        2026,
+        6,
+        1
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 22,
+    "reference": "Kriegeskorte, N. and Douglas, P. K. (2019). Interpreting encoding and decoding models. Current Opinion in Neurobiology, 55:167–179.",
+    "crossref": {
+      "query_title": "Interpreting encoding and decoding models",
+      "match_title": "Interpreting encoding and decoding models",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.conb.2019.04.002",
+      "authors": [
+        "Kriegeskorte",
+        "Douglas"
+      ],
+      "published": [
+        2019,
+        4
+      ],
+      "container": "Current Opinion in Neurobiology",
+      "volume": "55",
+      "issue": null,
+      "page": "167-179",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 23,
+    "reference": "Kumar, S., Shovon, A.-R., and Deshpande, G. (2023). The robustness of persistent homology of brain networks to data acquisition-related non-neural variability in resting state fMRI. Human Brain Mapping, 44(13):4637–4651.",
+    "crossref": {
+      "query_title": "The robustness of persistent homology of brain networks to data acquisition-related non-neural variability in resting state fMRI",
+      "match_title": "The robustness of persistent homology of brain networks to data acquisition‐related non‐neural variability in resting state <scp>fMRI</scp>",
+      "similarity": 0.97,
+      "DOI": "10.1002/hbm.26403",
+      "authors": [
+        "Kumar",
+        "Shovon",
+        "Deshpande"
+      ],
+      "published": [
+        2023,
+        7,
+        14
+      ],
+      "container": "Human Brain Mapping",
+      "volume": "44",
+      "issue": "13",
+      "page": "4637-4651",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 24,
+    "reference": "Li, X., Zhou, Y., Dvornek, N., Zhang, M., Gao, S., Zhuang, J., Scheinost, D., Staib, L. H., Ventola, P., and Duncan, J. S. (2021). BrainGNN: Interpretable brain graph neural network for fMRI analysis. Medical Image Analysis, 74:102233.",
+    "crossref": {
+      "query_title": "BrainGNN: Interpretable brain graph neural network for fMRI analysis",
+      "match_title": "BrainGNN: Interpretable Brain Graph Neural Network for fMRI Analysis",
+      "similarity": 1.0,
+      "DOI": "10.1101/2020.05.16.100057",
+      "authors": [
+        "Li",
+        "Zhou",
+        "Dvornek",
+        "Zhang",
+        "Gao",
+        "Zhuang",
+        "Scheinost",
+        "Staib",
+        "Ventola",
+        "Duncan"
+      ],
+      "published": [
+        2020,
+        5,
+        17
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 25,
+    "reference": "Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature, 453(7197):869–878.",
+    "crossref": {
+      "query_title": "What we can do and what we cannot do with fMRI",
+      "match_title": "What we can do and what we cannot do with fMRI",
+      "similarity": 1.0,
+      "DOI": "10.1038/nature06976",
+      "authors": [
+        "Logothetis"
+      ],
+      "published": [
+        2008,
+        6
+      ],
+      "container": "Nature",
+      "volume": "453",
+      "issue": "7197",
+      "page": "869-878",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 26,
+    "reference": "Mondal, M., Yadav, Y., Jost, J., and Samal, A. (2025). Node persistence from topological data analysis reveals changes in brain functional connectivity. Patterns, 7(3).",
+    "crossref": {
+      "query_title": "Node persistence from topological data analysis reveals changes in brain functional connectivity",
+      "match_title": "Node persistence from topological data analysis reveals changes in brain functional connectivity",
+      "similarity": 1.0,
+      "DOI": "10.1101/2025.05.23.655816",
+      "authors": [
+        "Mondal",
+        "Yadav",
+        "Jost",
+        "Samal"
+      ],
+      "published": [
+        2025,
+        5,
+        27
+      ],
+      "container": "",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "posted-content"
+    }
+  },
+  {
+    "index": 27,
+    "reference": "Myers, A., Munch, E., and Khasawneh, F. A. (2019). Persistent homology of complex networks for dynamic state detection. Physical Review E, 100(2):022314.",
+    "crossref": {
+      "query_title": "Persistent homology of complex networks for dynamic state detection",
+      "match_title": "Persistent homology of complex networks for dynamic state detection",
+      "similarity": 1.0,
+      "DOI": "10.1103/physreve.100.022314",
+      "authors": [
+        "Myers",
+        "Munch",
+        "Khasawneh"
+      ],
+      "published": [
+        2019,
+        8,
+        21
+      ],
+      "container": "Physical Review E",
+      "volume": "100",
+      "issue": "2",
+      "page": null,
+      "article-number": "022314",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 28,
+    "reference": "Norman, K. A., Polyn, S. M., Detre, G. J., and Haxby, J. V. (2006). Beyond mind-reading: Multi-voxel pattern analysis of fMRI data. Trends in Cognitive Sciences, 10(9):424–430.",
+    "crossref": {
+      "query_title": "Beyond mind-reading: Multi-voxel pattern analysis of fMRI data",
+      "match_title": "Beyond mind-reading: multi-voxel pattern analysis of fMRI data",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.tics.2006.07.005",
+      "authors": [
+        "Norman",
+        "Polyn",
+        "Detre",
+        "Haxby"
+      ],
+      "published": [
+        2006,
+        9
+      ],
+      "container": "Trends in Cognitive Sciences",
+      "volume": "10",
+      "issue": "9",
+      "page": "424-430",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 29,
+    "reference": "Ogawa, S., Lee, T. M., Kay, A. R., and Tank, D. W. (1990). Brain magnetic resonance imaging with contrast dependent on blood oxygenation. Proceedings of the National Academy of Sciences of the United States of America, 87(24):9868–9872.",
+    "crossref": {
+      "query_title": "Brain magnetic resonance imaging with contrast dependent on blood oxygenation",
+      "match_title": "Brain magnetic resonance imaging with contrast dependent on blood oxygenation.",
+      "similarity": 1.0,
+      "DOI": "10.1073/pnas.87.24.9868",
+      "authors": [
+        "Ogawa",
+        "Lee",
+        "Kay",
+        "Tank"
+      ],
+      "published": [
+        1990,
+        12
+      ],
+      "container": "Proceedings of the National Academy of Sciences",
+      "volume": "87",
+      "issue": "24",
+      "page": "9868-9872",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 30,
+    "reference": "Pereira, F., Mitchell, T., and Botvinick, M. (2009). Machine learning classifiers and fMRI: A tutorial overview. NeuroImage, 45(1 Suppl):S199–S209.",
+    "crossref": {
+      "query_title": "Machine learning classifiers and fMRI: A tutorial overview",
+      "match_title": "Machine learning classifiers and fMRI: A tutorial overview",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.neuroimage.2008.11.007",
+      "authors": [
+        "Pereira",
+        "Mitchell",
+        "Botvinick"
+      ],
+      "published": [
+        2009,
+        3
+      ],
+      "container": "NeuroImage",
+      "volume": "45",
+      "issue": "1",
+      "page": "S199-S209",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 31,
+    "reference": "Polyanskiy, Y. and Wu, Y. (2025). Information Theory: From Coding to Learning. Cambridge University Press.",
+    "crossref": {
+      "query_title": "Information Theory: From Coding to Learning",
+      "match_title": "Information Theory and Coding Theory",
+      "similarity": 0.769,
+      "DOI": "10.1002/0471667196.ess1244",
+      "authors": [
+        "Berger"
+      ],
+      "published": [
+        2004,
+        10,
+        15
+      ],
+      "container": "Encyclopedia of Statistical Sciences",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "other"
+    }
+  },
+  {
+    "index": 32,
+    "reference": "Quian Quiroga, R. and Panzeri, S. (2009). Extracting information from neuronal populations: Information theory and decoding approaches. Nature Reviews Neuroscience, 10(3):173–185.",
+    "crossref": {
+      "query_title": "Extracting information from neuronal populations: Information theory and decoding approaches",
+      "match_title": "Extracting information from neuronal populations: information theory and decoding approaches",
+      "similarity": 1.0,
+      "DOI": "10.1038/nrn2578",
+      "authors": [
+        "Quian Quiroga",
+        "Panzeri"
+      ],
+      "published": [
+        2009,
+        3
+      ],
+      "container": "Nature Reviews Neuroscience",
+      "volume": "10",
+      "issue": "3",
+      "page": "173-185",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 33,
+    "reference": "Richiardi, J., Eryilmaz, H., Schwartz, S., Vuilleumier, P., and Van De Ville, D. (2011). Decoding brain states from fMRI connectivity graphs. NeuroImage, 56(2):616–626.",
+    "crossref": {
+      "query_title": "Decoding brain states from fMRI connectivity graphs",
+      "match_title": "Decoding brain states from fMRI connectivity graphs",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.neuroimage.2010.05.081",
+      "authors": [
+        "Richiardi",
+        "Eryilmaz",
+        "Schwartz",
+        "Vuilleumier",
+        "Van De Ville"
+      ],
+      "published": [
+        2011,
+        5
+      ],
+      "container": "NeuroImage",
+      "volume": "56",
+      "issue": "2",
+      "page": "616-626",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 34,
+    "reference": "Rieck, B., Yates, T., Bock, C., Borgwardt, K., Wolf, G., Turk-Browne, N., and Krishnaswamy, S. (2020). Uncovering the topology of time-varying fMRI data using cubical persistence. In Advances in Neural Information Processing Systems, volume 33, pages 6900–6912.",
+    "crossref": {
+      "query_title": "Uncovering the topology of time-varying fMRI data using cubical persistence",
+      "match_title": "Capturing dynamics of time-varying data via topology",
+      "similarity": 0.488,
+      "DOI": "10.3934/fods.2021033",
+      "authors": [
+        "Xian",
+        "Adams",
+        "Topaz",
+        "Ziegelmeier"
+      ],
+      "published": [
+        2022
+      ],
+      "container": "Foundations of Data Science",
+      "volume": "4",
+      "issue": "1",
+      "page": "1",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 35,
+    "reference": "Rosas, F. E., Mediano, P. A. M., Gastpar, M., and Jensen, H. J. (2019). Quantifying high-order interdependencies via multivariate extensions of the mutual information. Physical Review E, 100(3):032305.",
+    "crossref": {
+      "query_title": "Quantifying high-order interdependencies via multivariate extensions of the mutual information",
+      "match_title": "Quantifying high-order interdependencies via multivariate extensions of the mutual information",
+      "similarity": 1.0,
+      "DOI": "10.1103/physreve.100.032305",
+      "authors": [
+        "Rosas",
+        "Mediano",
+        "Gastpar",
+        "Jensen"
+      ],
+      "published": [
+        2019,
+        9,
+        13
+      ],
+      "container": "Physical Review E",
+      "volume": "100",
+      "issue": "3",
+      "page": null,
+      "article-number": "032305",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 36,
+    "reference": "Runge, J., Nowack, P., Kretschmer, M., Flaxman, S., and Sejdinovic, D. (2019). Detecting and quantifying causal associations in large nonlinear time series datasets. Science Advances, 5(11):eaau4996.",
+    "crossref": {
+      "query_title": "Detecting and quantifying causal associations in large nonlinear time series datasets",
+      "match_title": "Detecting and quantifying causal associations in large nonlinear time series datasets",
+      "similarity": 1.0,
+      "DOI": "10.1126/sciadv.aau4996",
+      "authors": [
+        "Runge",
+        "Nowack",
+        "Kretschmer",
+        "Flaxman",
+        "Sejdinovic"
+      ],
+      "published": [
+        2019,
+        11
+      ],
+      "container": "Science Advances",
+      "volume": "5",
+      "issue": "11",
+      "page": null,
+      "article-number": "eaau4996",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 37,
+    "reference": "Ryu, H., Habeck, C., Stern, Y., and Lee, S. (2023). Persistent homology-based functional connectivity and its association with cognitive ability: Life-span study. Human Brain Mapping, 44(9):3669–3683.",
+    "crossref": {
+      "query_title": "Persistent homology-based functional connectivity and its association with cognitive ability: Life-span study",
+      "match_title": "Persistent homology‐based functional connectivity and its association with cognitive ability: Life‐span study",
+      "similarity": 1.0,
+      "DOI": "10.1002/hbm.26304",
+      "authors": [
+        "Ryu",
+        "Habeck",
+        "Stern",
+        "Lee"
+      ],
+      "published": [
+        2023,
+        4,
+        17
+      ],
+      "container": "Human Brain Mapping",
+      "volume": "44",
+      "issue": "9",
+      "page": "3669-3683",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 38,
+    "reference": "Saeidi, M., Karwowski, W., Farahani, F. V., Lighthall, N. R., Sonmez, E. B., and Wylie, G. R. (2022). Decoding task-based fMRI data with graph neural networks, considering individual differences. Brain Sciences, 12(8):1094.",
+    "crossref": {
+      "query_title": "Decoding task-based fMRI data with graph neural networks, considering individual differences",
+      "match_title": "Decoding Task-Based fMRI Data with Graph Neural Networks, Considering Individual Differences",
+      "similarity": 1.0,
+      "DOI": "10.3390/brainsci12081094",
+      "authors": [
+        "Saeidi",
+        "Karwowski",
+        "Farahani",
+        "Fiok",
+        "Hancock",
+        "Sawyer",
+        "Christov-Moore",
+        "Douglas"
+      ],
+      "published": [
+        2022,
+        8,
+        17
+      ],
+      "container": "Brain Sciences",
+      "volume": "12",
+      "issue": "8",
+      "page": "1094",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 39,
+    "reference": "Saggar, M., Sporns, O., Gonzalez-Castillo, J., Bandettini, P. A., Carlsson, G., Glover, G., and Reiss, A. L. (2018). Towards a new approach to reveal dynamical organization of the brain using topological data analysis. Nature Communications, 9(1):1399.",
+    "crossref": {
+      "query_title": "Towards a new approach to reveal dynamical organization of the brain using topological data analysis",
+      "match_title": "Towards a new approach to reveal dynamical organization of the brain using topological data analysis",
+      "similarity": 1.0,
+      "DOI": "10.1038/s41467-018-03664-4",
+      "authors": [
+        "Saggar",
+        "Sporns",
+        "Gonzalez-Castillo",
+        "Bandettini",
+        "Carlsson",
+        "Glover",
+        "Reiss"
+      ],
+      "published": [
+        2018,
+        4,
+        11
+      ],
+      "container": "Nature Communications",
+      "volume": "9",
+      "issue": "1",
+      "page": null,
+      "article-number": "1399",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 40,
+    "reference": "Schreiber, T. (2000). Measuring information transfer. Physical Review Letters, 85(2):461–464.",
+    "crossref": {
+      "query_title": "Measuring information transfer",
+      "match_title": "Measuring Information Transfer",
+      "similarity": 1.0,
+      "DOI": "10.1103/physrevlett.85.461",
+      "authors": [
+        "Schreiber"
+      ],
+      "published": [
+        2000,
+        7,
+        10
+      ],
+      "container": "Physical Review Letters",
+      "volume": "85",
+      "issue": "2",
+      "page": "461-464",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 41,
+    "reference": "Songdechakraiwut, T. and Chung, M. K. (2020). Dynamic topological data analysis for functional brain signals. In 2020 IEEE 17th International Symposium on Biomedical Imaging Workshops (ISBI Workshops), pages 1–4.",
+    "crossref": {
+      "query_title": "Dynamic topological data analysis for functional brain signals",
+      "match_title": "Dynamic Topological Data Analysis for Functional Brain Signals",
+      "similarity": 1.0,
+      "DOI": "10.1109/isbiworkshops50223.2020.9153431",
+      "authors": [
+        "Songdechakraiwut",
+        "Chung"
+      ],
+      "published": [
+        2020,
+        4
+      ],
+      "container": "2020 IEEE 17th International Symposium on Biomedical Imaging Workshops (ISBI Workshops)",
+      "volume": null,
+      "issue": null,
+      "page": "1-4",
+      "article-number": null,
+      "type": "proceedings-article"
+    }
+  },
+  {
+    "index": 42,
+    "reference": "Stolz, B. J., Emerson, T., Nahkuri, S., Porter, M. A., and Harrington, H. A. (2021). Topological data analysis of task-based fMRI data from experiments on schizophrenia. Journal of Physics: Complexity, 2(3):035006.",
+    "crossref": {
+      "query_title": "Topological data analysis of task-based fMRI data from experiments on schizophrenia",
+      "match_title": "Topological data analysis of task-based fMRI data from experiments on schizophrenia",
+      "similarity": 1.0,
+      "DOI": "10.1088/2632-072x/abb4c6",
+      "authors": [
+        "Stolz",
+        "Emerson",
+        "Nahkuri",
+        "Porter",
+        "Harrington"
+      ],
+      "published": [
+        2021,
+        5,
+        19
+      ],
+      "container": "Journal of Physics: Complexity",
+      "volume": "2",
+      "issue": "3",
+      "page": "035006",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 43,
+    "reference": "Takerkart, S., Auzias, G., Thirion, B., and Ralaivola, L. (2014). Graph-based inter-subject pattern analysis of fMRI data. PLOS ONE, 9(8):e104586.",
+    "crossref": {
+      "query_title": "Graph-based inter-subject pattern analysis of fMRI data",
+      "match_title": "Graph-Based Inter-Subject Pattern Analysis of fMRI Data",
+      "similarity": 1.0,
+      "DOI": "10.1371/journal.pone.0104586",
+      "authors": [
+        "Takerkart",
+        "Auzias",
+        "Thirion",
+        "Ralaivola"
+      ],
+      "published": [
+        2014,
+        8,
+        15
+      ],
+      "container": "PLoS ONE",
+      "volume": "9",
+      "issue": "8",
+      "page": "e104586",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 44,
+    "reference": "Takens, F. (1981). Detecting strange attractors in turbulence. In Dynamical Systems and Turbu- lence, Warwick 1980, volume 898 of Lecture Notes in Mathematics, pages 366–381. Springer.",
+    "crossref": {
+      "query_title": "Detecting strange attractors in turbulence",
+      "match_title": "Detecting strange attractors in turbulence",
+      "similarity": 1.0,
+      "DOI": "10.1007/bfb0091924",
+      "authors": [
+        "Takens"
+      ],
+      "published": [
+        1981
+      ],
+      "container": "Lecture Notes in Mathematics",
+      "volume": null,
+      "issue": null,
+      "page": "366-381",
+      "article-number": null,
+      "type": "book-chapter"
+    }
+  },
+  {
+    "index": 45,
+    "reference": "Timme, N. M. and Lapish, C. (2018). A tutorial for information theory in neuroscience. eNeuro, 5(3):ENEURO.0052-18.2018.",
+    "crossref": {
+      "query_title": "A tutorial for information theory in neuroscience",
+      "match_title": "A Tutorial for Information Theory in Neuroscience",
+      "similarity": 1.0,
+      "DOI": "10.1523/eneuro.0052-18.2018",
+      "authors": [
+        "Timme",
+        "Lapish"
+      ],
+      "published": [
+        2018,
+        5
+      ],
+      "container": "eneuro",
+      "volume": "5",
+      "issue": "3",
+      "page": "ENEURO.0052-18.2018",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 46,
+    "reference": "Tong, F. and Pratte, M. S. (2012). Decoding patterns of human brain activity. Annual Review of Psychology, 63:483–509.",
+    "crossref": {
+      "query_title": "Decoding patterns of human brain activity",
+      "match_title": "Decoding Patterns of Human Brain Activity",
+      "similarity": 1.0,
+      "DOI": "10.1146/annurev-psych-120710-100412",
+      "authors": [
+        "Tong",
+        "Pratte"
+      ],
+      "published": [
+        2012,
+        1,
+        10
+      ],
+      "container": "Annual Review of Psychology",
+      "volume": "63",
+      "issue": "1",
+      "page": "483-509",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 47,
+    "reference": "Varley, T. F., Pope, M., Faskowitz, J., and Sporns, O. (2023). Multivariate information theory uncovers synergistic subsystems of the human cerebral cortex. Communications Biology, 6(1):451.",
+    "crossref": {
+      "query_title": "Multivariate information theory uncovers synergistic subsystems of the human cerebral cortex",
+      "match_title": "Multivariate information theory uncovers synergistic subsystems of the human cerebral cortex",
+      "similarity": 1.0,
+      "DOI": "10.1038/s42003-023-04843-w",
+      "authors": [
+        "Varley",
+        "Pope",
+        "Faskowitz",
+        "Sporns"
+      ],
+      "published": [
+        2023,
+        4,
+        24
+      ],
+      "container": "Communications Biology",
+      "volume": "6",
+      "issue": "1",
+      "page": null,
+      "article-number": "451",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 48,
+    "reference": "Vigotsky, A. D., Iannetti, G. D., and Apkarian, A. V. (2024). Mental state decoders: Game- changers or wishful thinking? Trends in Cognitive Sciences, 28(10):884–895.",
+    "crossref": {
+      "query_title": "Mental state decoders: Game- changers or wishful thinking? Trends in Cognitive Sciences, 28(10):884–895",
+      "match_title": "Mental state decoders: game-changers or wishful thinking?",
+      "similarity": 0.719,
+      "DOI": "10.1016/j.tics.2024.06.004",
+      "authors": [
+        "Vigotsky",
+        "Iannetti",
+        "Apkarian"
+      ],
+      "published": [
+        2024,
+        10
+      ],
+      "container": "Trends in Cognitive Sciences",
+      "volume": "28",
+      "issue": "10",
+      "page": "884-895",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 49,
+    "reference": "Wang, J., Zuo, X.-N., and He, Y. (2010). Graph-based network analysis of resting-state functional MRI. Frontiers in Systems Neuroscience, 4:16.",
+    "crossref": {
+      "query_title": "Graph-based network analysis of resting-state functional MRI",
+      "match_title": "Graph-based network analysis of resting-state functional MRI",
+      "similarity": 1.0,
+      "DOI": "10.3389/fnsys.2010.00016",
+      "authors": [
+        "Wang"
+      ],
+      "published": [
+        2010
+      ],
+      "container": "Frontiers in Systems Neuroscience",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "article-number": null,
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 50,
+    "reference": "Wong, E., Palande, S., Wang, B., Zielinski, B., Anderson, J., and Fletcher, P. T. (2016). Kernel partial least squares regression for relating functional brain network topology to clinical measures of behavior. In 2016 IEEE 13th International Symposium on Biomedical Imaging (ISBI), pages 1303–1306.",
+    "crossref": {
+      "query_title": "Kernel partial least squares regression for relating functional brain network topology to clinical measures of behavior",
+      "match_title": "Kernel partial least squares regression for relating functional brain network topology to clinical measures of behavior",
+      "similarity": 1.0,
+      "DOI": "10.1109/isbi.2016.7493506",
+      "authors": [
+        "Wong",
+        "Palande",
+        "Wang",
+        "Zielinski",
+        "Anderson",
+        "Fletcher"
+      ],
+      "published": [
+        2016,
+        4
+      ],
+      "container": "2016 IEEE 13th International Symposium on Biomedical Imaging (ISBI)",
+      "volume": null,
+      "issue": null,
+      "page": "1303-1306",
+      "article-number": null,
+      "type": "proceedings-article"
+    }
+  },
+  {
+    "index": 51,
+    "reference": "Xing, J., Jia, J., Wu, X., and Kuang, L. (2022). A spatiotemporal brain network analysis of Alzheimer’s disease based on persistent homology. Frontiers in Aging Neuroscience, 14:788571.",
+    "crossref": {
+      "query_title": "A spatiotemporal brain network analysis of Alzheimer’s disease based on persistent homology",
+      "match_title": "A Spatiotemporal Brain Network Analysis of Alzheimer’s Disease Based on Persistent Homology",
+      "similarity": 1.0,
+      "DOI": "10.3389/fnagi.2022.788571",
+      "authors": [
+        "Xing",
+        "Jia",
+        "Wu",
+        "Kuang"
+      ],
+      "published": [
+        2022,
+        2,
+        9
+      ],
+      "container": "Frontiers in Aging Neuroscience",
+      "volume": "14",
+      "issue": null,
+      "page": null,
+      "article-number": "788571",
+      "type": "journal-article"
+    }
+  },
+  {
+    "index": 52,
+    "reference": "Zomorodian, A. (2010). Fast construction of the Vietoris–Rips complex. Computers & Graphics, 34(3):263–271.",
+    "crossref": {
+      "query_title": "Fast construction of the Vietoris–Rips complex",
+      "match_title": "Fast construction of the Vietoris-Rips complex",
+      "similarity": 1.0,
+      "DOI": "10.1016/j.cag.2010.03.007",
+      "authors": [
+        "Zomorodian"
+      ],
+      "published": [
+        2010,
+        6
+      ],
+      "container": "Computers &amp; Graphics",
+      "volume": "34",
+      "issue": "3",
+      "page": "263-271",
+      "article-number": null,
+      "type": "journal-article"
+    }
+  }
+]

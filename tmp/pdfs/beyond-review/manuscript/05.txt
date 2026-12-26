@@ -1,0 +1,55 @@
+4
+Methods
+4.1
+Higher-order Explanation Structure
+Although MI serves as a fundamental measure for quantifying nonlinear dependence between two
+random variables, its applicability becomes limited when analyzing systems comprising more
+than two variables, which is a common scenario, for example, in neuroscience Ganmor et al.
+(2011) and climatology Runge et al. (2019). A natural multivariate extension of MI is interaction
+information, also known as co-information, which is defined via an inclusion–exclusion formula.
+While co-information can reflect the interplay between synergy and redundancy, its scalability
+and interpretability are limited for large systems.
+A more computable and interpretable generalization is provided by O-information Rosas et
+al. (2019); Bounoua et al. (2024).
+Definition 4.1 (O-information). Let X = (X1, . . . , Xd) be a d-dimensional random vector. The
+O-information of X is defined as
+OI(X) = Redundancy(X) −Synergy(X),
+where
+Redundancy(X) =
+d
+∑︂
+i=1
+h(Xi) −h(X),
+Synergy(X) = h(X) −
+d
+∑︂
+i=1
+h(Xi | X\i).
+Here X\i denotes the (d −1)-dimensional vector obtained by removing the i-th component from
+X, and h(·) denotes differential entropy.
+Intuitively, OI(Xc) measures both the overall strength and the dominant type of interactions
+in a multivariate system. A positive value of OI(X) indicates redundancy dominance, meaning
+that similar information is duplicated across different variables. Conversely, a negative value of
+OI(X) corresponds to synergy dominance, reflecting information that emerges only from the
+joint consideration of all variables and cannot be captured by lower-order or pairwise interactions
+alone.
+Although less straightforward, OI(Xc) also admits a difference-of-entropies representation,
+which enables its estimation within our framework. To derive it, consider a d × d matrix M
+whose rows are i.i.d. samples from pX. By construction,
+h(diag M) =
+d
+∑︂
+i=1
+h(Xi),
+h(diag M | offdiag M) =
+d
+∑︂
+i=1
+h(Xi | X\i).
+Therefore,
+Redundancy(X) = h(diag M) −h(X),
+Synergy(X) = h(X) −h(diag M | offdiag M).
+Following Butakov et al. (2025), we use an economical and amortized approach to approximate
+both terms. Instead of learning two separate estimators, we employ a single flow matching-based
+estimator with two-dimensional time, one dimension for each term correspondingly. The standard
+5

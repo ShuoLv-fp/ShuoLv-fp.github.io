@@ -13,9 +13,10 @@ const storage = {
 };
 
 async function start() {
-  const response = await fetch('./servants.json');
+  const [response, buffsResponse] = await Promise.all([fetch('./servants.json'), fetch('./servant-buffs.json').catch(() => null)]);
   if (!response.ok) throw new Error(`从者数据读取失败（${response.status}）`);
   const servants = await response.json();
+  const servantBuffs = buffsResponse?.ok ? await buffsResponse.json() : {};
   const byId = new Map(servants.map(servant => [servant.id, servant]));
   const validIds = new Set(byId.keys());
   const classes = [...new Set(servants.map(servant => servant.basic.职阶).filter(Boolean))].sort();
@@ -44,7 +45,7 @@ async function start() {
     }
     app.replaceChildren(view === '#box'
       ? renderBoxView(state, servants, facets, query)
-      : renderBondBonusDashboard(servants, state.box));
+      : renderBondBonusDashboard(servants, state.box, servantBuffs));
   }
 
   function save(next, message, { importing = false, redraw = true } = {}) {

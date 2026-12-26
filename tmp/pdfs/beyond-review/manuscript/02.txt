@@ -1,0 +1,51 @@
+and Pratte, 2012). Such models can be used to derive candidate brain regions or activity patterns
+associated with a cognitive state, either through explicit model weights, feature-importance
+scores, attribution methods, or other interpretability tools, although the interpretation of such
+quantities requires care (Haufe et al., 2014; Kriegeskorte and Douglas, 2019; Vigotsky et al., 2024).
+However, identifying predictive regions is only the first step. A decoder can indicate whether
+information about a state is present in a form that the model can exploit, but it does not by
+itself explain how that information is organized across regions. In particular, it remains unclear
+whether state-specific regions contribute independently, redundantly, synergistically, or through
+coordinated temporal dynamics (Timme and Lapish, 2018). This motivates a complementary
+question that is naturally statistical rather than purely predictive: once a decoder has selected a
+set of brain regions, can we test whether these regions exhibit distinctive dependence or temporal
+structure relative to appropriate controls? In this view, interpretability is not only a matter of
+identifying predictive variables, but also of formulating and evaluating hypotheses about the
+structure that makes those variables informative.
+In this work, we treat post-decoding analysis of task-fMRI representations as a structured
+hypothesis-testing problem. Given state-specific sets of informative regions produced by an
+interpretable decoding pipeline, we ask three questions. First, do classifier-selected regions exhibit
+stronger pairwise temporal dependence than matched low-weight control regions? Second, do
+compact and distributed cognitive-state representations differ in their higher-order multivariate
+dependence structure? Third, is the temporal topology of regional time series preserved under
+structure-preserving surrogates and altered under surrogates that destroy temporal ordering?
+To address these questions, we combine information-theoretic and topological statistics with
+explicit control and surrogate comparisons. We estimate O-information Rosas et al. (2019) on
+vectors of mean regional activations using an amortized flow-matching estimator Butakov et
+al. (2025) to assess whether selected region sets are redundancy- or synergy-dominated. For
+compact high-discriminability states, we compare the empirical distributions of pairwise mutual
+information (MI) between selected regions and matched low-weight regions using a two-sample
+Kolmogorov–Smirnov (KS) test. Finally, we apply persistent homology to delay-coordinate
+embeddings of regional time series and compare the resulting topological summaries against
+cyclic-shift and shuffle surrogate baselines.
+Together, these analyses extend activation-based decoding into a hypothesis-testing framework
+for representation structure. Rather than only reporting which regions are predictive, the proposed
+framework evaluates whether the selected regions exhibit statistically distinguishable pairwise,
+higher-order, and temporal-geometric organization.
+2
+Related work
+Prior work has studied fMRI representations through functional connectivity, graph-based models,
+and deep learning. In network approaches, brain regions are treated as nodes and statistical
+dependencies between regional signals as edges Wang et al. (2010); Richiardi et al. (2011);
+Takerkart et al. (2014); Li et al. (2021); Saeidi et al. (2022); Bessadok et al. (2023). These
+methods characterize functional network organization, but often require substantial preprocessing,
+connectivity estimation, and additional modeling assumptions. Information-theoretic methods
+provide a complementary way to study neural representations. Entropy, MI, transfer entropy,
+and related conditional measures have been used to analyze population codes, decoding, and
+directed dependence in neural or complex time-series data (Quian Quiroga and Panzeri, 2009;
+Timme and Lapish, 2018; Schreiber, 2000; Runge et al., 2019). Closer to the present study,
+Hlinka et al. Hlinka et al. (2011) compared MI with linear correlation for resting-state fMRI
+connectivity, Ince et al. Ince et al. (2017) developed a Gaussian-copula framework for MI-based
+neuroimaging analysis, Gatica et al. Gatica et al. (2021) used O-information to study redundancy-
+and synergy-dominated interdependencies in aging, and Varley et al. Varley et al. (2023) identified
+2

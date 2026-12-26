@@ -1,0 +1,48 @@
+Kirova et al. (2025) obtained, for each brain state class c, an informative set of significant
+brain regions
+Mc = { i : i is the index of a significant brain region }.
+These sets were identified by iteratively removing low-importance regions while preserving the
+classification performance of the corresponding one-vs-all classifier.
+The authors represented each activity matrix X by the averaged activity values across brain
+regions: for each brain region i = {1, ..., r} they calculated the mean value xi of the time series
+⃗xi. By focusing on mean regional activity values, they aimed to demonstrate that each brain
+state is associated with a unique network of regional activations that can serve as a reliable
+signature for classification.
+Their analysis showed that brain states with classification accuracy above 0.9 can be decoded
+from compact and largely state-specific sets Mc . For these high-accuracy brain states, the
+number of selected regions 2 ≤|Mc| ≤13 , and the corresponding sets almost do not overlap.
+This indicates that each such brain state is associated with a small and unique set of brain regions
+whose mean activity provides a reliable classification signature. At the same time, authors also
+observed states for which the sets Mc are substantially larger and more similar in composition.
+In some cases, these sets approach broad coverage of the HCP MMP atlas. Such behavior
+indicates reduced specificity of feature selection: when many regions are retained, the distinctive
+contribution of individual regions becomes less discernible, making the functional interpretation
+of state-specific regions more difficult. A detailed breakdown of the number of identified regions is
+provided in Appendix A. We reproduced their region-selection procedure on the same preprocessed
+HCP dataset and obtained the same compact and distributed representation regimes reported in
+the original work. We therefore use these reproduced region sets as the starting point for the
+subsequent information-theoretic and topological analyses.
+This naturally separates the brain states into two regimes. The first regime, which we refer to
+as the compact high-discriminability regime, contains states represented by relatively small sets of
+significant regions |Mc|. This group consists of six high-accuracy states: Math, Story, Random
+Motion, Mental Interaction, Left Hand or Foot, and Right Hand or Foot. The second regime,
+which we refer to as the distributed low-specificity regime, contains states that require substantially
+larger sets of regions and therefore correspond to more distributed neural representations. This
+group includes Similarity, 0-back, 2-back, Relation, Neutral, and Fear.
+For the subsequent analysis, we additionally define, for each brain-state class c, a complemen-
+tary set Lc of low-importance regions such that |Lc| = |Mc|. To construct these sets, we use the
+ranked lists of brain regions, where regions are ordered according to their contribution to the
+corresponding one-vs-all classifier. While Mc consists of the most informative regions, the set Lc
+is formed by taking the same number of regions from the opposite end of the ranking, i.e., those
+with the smallest classifier weights.
+Building on this separation, we perform a follow-up multiscale analysis of the identified
+brain-state representations. These comparisons define three post-decoding hypotheses. For
+pairwise temporal dependence, the null hypothesis is that the distribution of MI values within
+Mc is the same as within the matched control set Lc. For higher-order dependence, the null
+hypothesis is that compact and distributed representation regimes do not differ systematically
+in their O-information structure. For temporal topology, the surrogate nulls test whether the
+observed H1 summaries can be explained by marginal signal values alone or by cyclic re-indexing
+of the same temporal trajectory. These hypotheses allow us to evaluate whether decoder-selected
+regions are merely predictive, or whether they also carry distinctive statistical and geometric
+structure.
+4

@@ -1,0 +1,39 @@
+Discover Neuroscience  |  Editorial quality-check response
+1
+Point-by-point response to editorial quality-check comments
+Journal: Discover Neuroscience
+Manuscript: Information-Theoretic and Temporal Organization of Cognitive-State Representations in fMRI
+Dear Editor,
+Thank you for your careful quality check and the opportunity to address these points. Our responses are
+provided below.
+1. Manuscript title
+Comment. Please make the title concise, precise, and informative, preferably without punctuation, and update it
+consistently in the manuscript, submission system, and cover letter.
+Response. We respectfully request to retain the title currently used in the manuscript:
+Information-Theoretic and Temporal Organization of Cognitive-State Representations in fMRI. This wording
+omits the introductory phrase “Beyond Decoding:” quoted in the editorial correspondence, avoids a colon,
+and directly identifies the scientific focus of the work. The remaining hyphens are part of conventional
+compound scientific expressions and help preserve precision. We will ensure that this same title appears in
+the submission system and cover letter.
+2. Declarations
+Comment. Provide a separate “Declarations” section with individual subheadings for Ethical approval, Consent to
+participate, and Consent to publish, indicating “Not applicable” for each.
+Response. We have reformatted the Declarations section to include the three requested subheadings
+separately, each with the statement “Not applicable.” The manuscript also notes that this work is a
+secondary analysis of previously collected HCP data, while preserving the other applicable declarations.
+3. Data Availability Statement
+Comment. Include a Data Availability Statement in the manuscript and in the “Declarations” step of the
+submission system, using one of the prescribed formats, and appropriately cite the dataset.
+Response. We have added a Data availability subsection to the manuscript using the journal’s first suggested
+format. The statement is:
+“The datasets analysed during the current study are available in the Human Connectome Project (HCP)
+1200 Subjects Data Release repository,
+https://www.humanconnectome.org/study/hcp-young-adult/document/1200-subjects-data-release.
+Access requires registration and acceptance of the HCP Data Use Terms.”
+The same statement will be entered in the Data Availability field of the submission system. The manuscript
+identifies the HCP S1200 release, and its dataset reference will be included in the reference list with the
+release URL.
+We appreciate your consideration of our submission.
+Sincerely,
+Valeriya Kirova
+On behalf of all authors

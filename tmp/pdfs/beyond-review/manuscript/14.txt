@@ -1,0 +1,41 @@
+the original fMRI recordings. However, the analysis does not determine whether the differences
+between classifier-selected and low-weight regions are driven primarily by temporal organization
+or by intrinsic local geometry.
+Taken together, these findings illustrate how hypothesis-testing methodology can serve as a
+post-decoding validation layer for high-dimensional scientific time-series data. After a predic-
+tive model identifies relevant variables, information-theoretic statistics, topological summaries,
+matched controls, and surrogate models can be used to test what makes those variables informa-
+tive. In this sense, the proposed framework moves beyond activation-based decoding by testing
+not only which regions are predictive, but also how their information is statistically, geometrically,
+and temporally organized.
+A limitation of this study is that the compact-versus-distributed dichotomy relies on the
+region-selection pipeline of Kirova et al. (2025). Although we reproduced the original procedure
+and obtained the same representation regimes, their robustness to alternative selection strategies
+was not evaluated. Consequently, the reported information-theoretic and topological differences
+should be interpreted within the adopted selection framework. In addition, the same dataset
+was used for both region selection and downstream hypothesis testing. Thus, post-selection
+effects cannot be excluded, and some structural differences may reflect selection bias. A stronger
+confirmatory design would separate selection and testing using independent data splits or external
+validation data. Accordingly, the findings should be viewed as exploratory evidence for structured
+dependence rather than fully confirmatory statistical results. These limitations do not affect
+the descriptive patterns observed in the data, but should be considered when interpreting the
+inferential strength and generalizability of the findings.
+Declarations
+Ethical approval
+Not applicable. This study is a secondary analysis of existing de-identified data from the Human
+Connectome Project (HCP). The original data collection was conducted with institutional ethical
+approval.
+Consent to participate
+Not applicable. No new participants were recruited for this study. Informed consent was obtained
+from participants during the original HCP data collection.
+Consent to publish
+Not applicable.
+Data availability
+The datasets generated during and/or analysed during the current study are available in
+the Human Connectome Project (HCP) 1200 Subjects Data Release repository, https://www.
+humanconnectome.org/study/hcp-young-adult/document/1200-subjects-data-release.
+Clinical trial registration
+Not applicable.
+Funding
+The authors received no specific funding for this work.
+14

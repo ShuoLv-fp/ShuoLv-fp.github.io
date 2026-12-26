@@ -1,0 +1,58 @@
+Original recordings
+(a) Math and Story
+(b) Left hand or foot and Right hand or foot (c) Mental interaction and Random motion
+Cyclic-shift surrogates
+(d) Math and Story
+(e) Left hand or foot and Right hand or foot (f) Mental interaction and Random motion
+Shuffle surrogates
+(g) Math and Story
+(h) Left hand or foot and Right hand or foot (i) Mental interaction and Random motion
+Figure 3: Topological summaries of temporal structure for the brain states in the compact
+high-discriminability regime. The top row compares the mean H1 total persistence of the original
+recordings between Mc and Lc. The middle and bottom rows show the corresponding cyclic-shift
+and shuffle surrogate baselines, illustrating the effect of progressively stronger disruption of
+temporal structure. Blue bars correspond to Lc, and orange bars correspond to Mc.
+5.3
+Temporal geometry
+As shown in Fig. 3, across all six state-specific settings, the low-weight regions Lc exhibited
+a larger mean H1 total persistence than the significant regions Mc. The corresponding mean
+values were 5.97 versus 5.71 for Math, 4.64 versus 4.17 for Story, 2.10 versus 1.95 for Left hand
+or foot, 2.18 versus 2.03 for Right hand or foot, 1.76 versus 1.58 for Mental interaction, and 3.12
+versus 2.91 for Random motion.
+Table 3: Subject-level paired comparison of H1 total persistence between low-weight and significant
+regions. Here ∆P denotes the mean of ∆c,s = P(Lc) −P(Mc) over subjects, L > M is the
+fraction of subjects with ∆c,s > 0, p is the p-value for one-sided paired Wilcoxon signed-rank
+test and q is the Benjamini–Hochberg-adjusted p-value.
+State
+∆P
+L > M
+p
+q
+Math
+0.257
+72.3%
+2.04×10−35 4.07×10−35
+Story
+0.475
+79.0%
+3.14×10−50 1.88×10−49
+Left hand/foot
+0.153
+74.4%
+4.27×10−39 1.28×10−38
+Right hand/foot
+0.152
+63.2%
+2.50×10−14 2.50×10−14
+Mental interaction 0.175
+63.0%
+2.43×10−14 2.50×10−14
+Random motion
+0.209
+70.7%
+3.60×10−32 5.40×10−32
+We evaluated these differences using the subject-level statistic ∆c,s. The mean ∆c,s was
+positive for all six compact states, and paired Wilcoxon tests remained significant after Benjamini–
+Hochberg correction (Table 3). Thus, the larger H1 persistence of Lc is not only a pooled effect
+but is also consistent across subjects.
+11

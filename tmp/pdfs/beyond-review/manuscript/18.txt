@@ -1,0 +1,20 @@
+Timme, N. M. and Lapish, C. (2018). A tutorial for information theory in neuroscience. eNeuro,
+5(3):ENEURO.0052-18.2018.
+Tong, F. and Pratte, M. S. (2012). Decoding patterns of human brain activity. Annual Review of
+Psychology, 63:483–509.
+Varley, T. F., Pope, M., Faskowitz, J., and Sporns, O. (2023). Multivariate information theory
+uncovers synergistic subsystems of the human cerebral cortex. Communications Biology,
+6(1):451.
+Vigotsky, A. D., Iannetti, G. D., and Apkarian, A. V. (2024). Mental state decoders: Game-
+changers or wishful thinking? Trends in Cognitive Sciences, 28(10):884–895.
+Wang, J., Zuo, X.-N., and He, Y. (2010). Graph-based network analysis of resting-state functional
+MRI. Frontiers in Systems Neuroscience, 4:16.
+Wong, E., Palande, S., Wang, B., Zielinski, B., Anderson, J., and Fletcher, P. T. (2016). Kernel
+partial least squares regression for relating functional brain network topology to clinical
+measures of behavior. In 2016 IEEE 13th International Symposium on Biomedical Imaging
+(ISBI), pages 1303–1306.
+Xing, J., Jia, J., Wu, X., and Kuang, L. (2022). A spatiotemporal brain network analysis of
+Alzheimer’s disease based on persistent homology. Frontiers in Aging Neuroscience, 14:788571.
+Zomorodian, A. (2010). Fast construction of the Vietoris–Rips complex. Computers & Graphics,
+34(3):263–271.
+18

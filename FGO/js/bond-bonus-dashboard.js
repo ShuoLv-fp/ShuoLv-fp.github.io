@@ -36,9 +36,10 @@ function boxStatus(box, id) {
   return { owned: Boolean(record), bondNine: !maxBond && Boolean(record?.bondNine), maxBond };
 }
 
-export function buildBondBonusDashboard(servants, box = {}) {
+export function buildBondBonusDashboard(servants, box = {}, buffs = {}) {
   const grouped = new Map();
   const conditionalVariants = [];
+  const buffsById = id => buffs?.[String(id)] ?? buffs?.[Number(id)] ?? null;
 
   for (const servant of servants) {
     const baseTraits = permanentTraitNames(servant);
@@ -49,6 +50,7 @@ export function buildBondBonusDashboard(servants, box = {}) {
       name: String(servant.name_cn || `No.${servant.id}`),
       avatar: String(servant.avatar || ''),
       rarity: String(servant.basic?.稀有度 || ''),
+      buffs: buffsById(servant.id),
       ...boxStatus(box, servant.id),
     });
 
@@ -63,6 +65,7 @@ export function buildBondBonusDashboard(servants, box = {}) {
         servantOwned: status.owned,
         servantBondNine: status.bondNine,
         servantMaxBond: status.maxBond,
+        servantBuffs: buffsById(servant.id),
         condition: group.condition,
         baseCeIds: base.ceIds,
         conditionalCeIds: conditional.ceIds,
@@ -80,7 +83,7 @@ export function buildBondBonusDashboard(servants, box = {}) {
       maxBondCount: row.servants.filter(servant => servant.maxBond).length,
       servants: row.servants.toSorted((a, b) => a.id - b.id),
     }))
-    .toSorted((a, b) => b.matchCount - a.matchCount || b.servants.length - a.servants.length || a.key.localeCompare(b.key));
+    .toSorted((a, b) => b.matchCount - a.matchCount || b.key.localeCompare(a.key));
   const maxMatchCount = Math.max(0, ...combinations.map(row => row.matchCount));
   const distribution = Array.from({ length: maxMatchCount + 1 }, (_, matchCount) => ({
     matchCount,

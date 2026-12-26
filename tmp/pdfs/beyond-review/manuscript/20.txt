@@ -1,0 +1,84 @@
+B
+The HCP indices and anatomical labels of significant brain
+regions
+Index
+Label
+Language Processing: Story
+80
+IFJa_L, IFJa, Fr, Inferior Frontal
+117
+AIP_L, AIP, Par, Superior Parietal
+150
+PGi_L, PGi, Par, Inferior Parietal
+Language Processing: Math
+44
+6ma_L, 6ma, Fr, Paracentral Lobular and Mid Cingulate
+128
+STSda_L, STSda, Temp, Auditory Association
+135
+TF_L, TF, Temp, Medial Temporal
+137
+PHT_L, PHT, Temp, Lateral Temporal
+146
+IP0_L, IP1, Par, Inferior Parietal
+186
+V4_R, V4, Occ, Early Visual
+313
+TE1p_R, TE1p, Temp, Lateral Temporal
+337
+FST_R, FST, Occ, MT+Complex and Neighboring Visual Areas
+367
+LP_L, Thalamus: Lateral Posterior
+Social Cognition: Mental Interaction
+4
+V2_L, V2, Occ, Dorsal Stream Visual
+338
+V3CD_R, V3CD, Occ, MT+Complex and Neighboring Visual Areas
+Social Cognition: Random Motion
+13
+V3A_L, V3A, Occ, Dorsal Stream Visual
+128
+STSda_R, STSda, Temp, Auditory Association
+146
+IP0_L, IP0, Par, Inferior Parietal
+185
+V3_R, V3, Occ, Early Visual
+203
+MT_R, MT, Occ, MT+Complex and Neighboring Visual Areas
+309
+STSdp_R, STSdp, Temp, Auditory Association
+Motor Task: Right Hand or Foot
+39
+5L_L, 5L, Par, Paracentral Lobular and Mid Cingulate
+55
+6mp_L, 6mp, Fr, Paracentral Lobular and Mid Cingulate
+231
+1_R, 1, Par, Somatosensory and Motor
+Motor Task: Left Hand or Foot
+8
+4_L, 4, Fr, Somatosensory and Motor
+36
+5m_L, 5m, Par, Paracentral Lobular and Mid Cingulate
+39
+5L_L, 5L, Par, Paracentral Lobular and Mid Cingulate
+54
+6d_L, 6d, Fr, Prem, otor
+55
+6mp_L, 6mp, Fr, Paracentral Lobular and Mid Cingulate
+105
+PFcm_L, PFcm, Par, Early Auditory
+148
+PF_L, PF, Par, Inferior Parietal,
+220
+24dd_R, 24dd, Fr, Paracentral Lobular and Mid Cingulate
+231
+1_R, 1, Par, Somatosensory and Motor
+232
+2_R, 2, Par, Somatosensory and Motor
+281
+OP1_R, OP1, Par, Posterior Opercular
+285
+PFcm_R, PFcm, Par, Early Auditory
+296
+PFt_R, PFt, Par, Inferior Parietal
+20

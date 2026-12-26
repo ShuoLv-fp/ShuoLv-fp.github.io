@@ -1,0 +1,64 @@
+Math
+Story
+Right hand or foot
+Mental interaction
+Random motion
+−0.4
+−0.2
+0
+0.2
+0.4
+O-information
+Similarity
+0-back
+Left hand or foot
+2-back
+Relation
+Neutral
+Fear
+0
+20
+40
+60
+(a)
+(b)
+Figure 2: (a) OI(Xc) estimates for brain states in the compact high-discriminability regime. (b)
+OI(Xc) for brain states in the distributed low-specificity regime.
+noisy fMRI time series: H0 captures the merging of connected components, whereas H1 captures
+loop-like recurrence in the delay reconstruction.
+Definition 4.7 (Cyclic-shift surrogate). For a shift s ∈{0, . . . , l −1}, the cyclic-shift surrogate
+of ⃗xi is the time series ˜︁⃗x
+(s)
+i
+with entries
+˜︁x(s)
+it = xi,1+((t+s−1) mod l),
+t = 1, . . . , l.
+Definition 4.8 (Shuffle surrogate). For a permutation π of {1, . . . , l}, the shuffle surrogate of ⃗xi
+is the time series ˆ︁⃗x
+(π)
+i
+with entries
+ˆ︁x(π)
+it
+= xi,π(t),
+t = 1, . . . , l.
+A cyclic shift preserves the empirical values of the signal and its cyclic adjacency structure,
+but changes the absolute temporal alignment of the observations. Shuffle surrogates preserve the
+empirical distribution of the signal but remove its temporal ordering. We used this model to
+test whether the observed topological summaries depend on the sequential organization of the
+regional time series.
+5
+Results
+5.1
+Higher-order dependence analysis via O-inf.
+Figure 2 compares the O-information estimates OI(Xc) for the two regimes identified above.
+For five of the six states in the compact high-discriminability regime, we observe
+OI(Xc) ≈0. The only exception is the left hand or foot condition, for which the O-information
+is consistently positive, with a median of (2.77), an interquartile range of (2.61)–(2.91), and
+whiskers extending from (2.32) to (3.14).
+This indicates that redundancy dominates over
+synergistic interactions.
+These near-zero values, with small positive and negative deviations, indicate weak higher-order
+dependence or an approximate balance between redundancy and synergy among the selected
+9

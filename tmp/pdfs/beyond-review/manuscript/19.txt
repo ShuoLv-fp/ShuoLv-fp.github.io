@@ -1,0 +1,46 @@
+A
+fMRI Tasks
+Description of tasks completed in the fMRI scanner.
+Working Memory. This task was designed to study short-term memory and information
+retention processes. Participants were shown blocks of images depicting places, tools, faces,
+and body parts. Each run included blocks from four types of stimuli, with half of the blocks
+performed with a 2-back task requiring memory retention, and the other half with a 0-back
+task for comparison. The 2-back task required participants to remember the sequence of images
+and determine whether the current image matched the one shown two steps earlier. The 0-back
+task only required participants to identify whether the current image matched a given target.
+Task blocks alternated with fixation blocks, where participants looked at a cross on the screen,
+allowing researchers to track brain activity changes in the absence of cognitive load.
+Gambling Task: This task simulated decision-making processes under uncertainty and risk.
+Participants played a card game in which they had to guess whether the number on a hidden card
+was higher or lower than 5. Depending on their answer, they could win (green upward arrow with
+"1"), lose (red downward arrow with "0.50"), or receive no reward (neutral outcome). The task
+was divided into blocks dominated by either winning or losing outcomes, enabling researchers to
+examine how the brain responds to reward anticipation and loss.
+Motor Task. This task was aimed at mapping motor areas of the brain. Participants were
+presented with visual cues instructing them to perform movements such as tapping their fingers
+on the left or right hand, squeezing their toes, or moving their tongue. Movement blocks lasted
+12 seconds, and each of the two runs contained 13 blocks, including tongue, hand, and foot
+movements, as well as fixation blocks. These tasks help identify motor cortex areas activated in
+response to different types of movements.
+Language Processing. This task aimed to study language comprehension and arithmetic
+processing. In the story blocks, participants listened to short narratives, such as adaptations
+of Aesop’s fables, and then answered questions about the story content. In the math blocks,
+participants solved verbal arithmetic problems. The tasks alternated, and the block durations
+were adjusted to ensure equal completion times, allowing comparison of brain activity during
+language processing and numerical operations.
+Social Cognition (Theory of Mind). Participants were shown short video clips where
+geometric shapes (squares, circles, triangles) either interacted with each other or moved randomly.
+After each video, participants evaluated whether the shapes had intentions and were interacting
+or whether their movements were random. This task allowed researchers to study brain areas
+associated with understanding social interactions and recognizing intentions.
+Relational Processing. This task involved analyzing relationships between objects on the screen.
+In one condition, participants determined which characteristic (shape or texture) differentiated
+object pairs and assessed whether this distinction applied to another pair. In the control condition,
+they simply identified whether the lower object matched one of the upper objects based on a
+given criterion. This task helped researchers study the brain’s ability to perform comparative
+analysis and identify relationships between objects.
+Emotion Processing. Participants were shown faces displaying fear or anger, as well as neutral
+figures, and had to choose one of two faces or figures that matched the presented stimulus.
+Task blocks alternated with fixation blocks, allowing researchers to assess brain activity during
+emotional stimulus processing compared to neutral conditions.
+19

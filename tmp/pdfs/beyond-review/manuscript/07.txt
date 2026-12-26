@@ -1,0 +1,53 @@
+MI equals zero if and only if the random vectors are independent. It is also invariant to
+bijective mappings: if g is one-to-one and measurable, then I(X; Y ) = I(X; g(Y )).
+In our problem, the random vectors X and Y correspond to the time series xi and xj of
+activity from two different brain regions i, j ∈Mc.
+Thus, the MI I(X; Y ) quantitatively reflects the degree of statistical dependence and the
+shared dynamics between the two brain regions.
+In our problem, MI is used to quantify statistical dependence between activity patterns of
+pairs of brain regions. Thus, for two regions i and j, MI reflects the degree of shared information
+between their activity profiles and serves as a model-independent measure of interregional
+dependence.
+We focus on the first regime, which we refer to as the compact high-discriminability regime.
+This regime includes the brain states that are decoded with high accuracy from compact sets
+of significant regions. For each brain state class c in this regime, we consider two region sets:
+the set of significant regions Mc identified by the decoding pipeline, and a control set Lc of
+low-weight regions with the same cardinality. For every pair of distinct regions within each set,
+we compute the mutual information I(⃗xi; ⃗xj), where ⃗xi and ⃗xj denote the regional activity time
+series of regions i and j, respectively. Thus, for each class c, we compute I(⃗xi; ⃗xj) for all distinct
+pairs i, j ∈Mc and, separately, for all distinct pairs i, j ∈Lc.
+This procedure produces two empirical distributions of pairwise mutual information values:
+Mc and one Lc. Comparing these distributions allows us to test whether classifier-selected regions
+share stronger statistical dependence than regions that contribute minimally to the decoding
+task. To better understand the differences between these distributions, we apply the two-sample
+KS test.
+4.3
+Temporal geometry of classifier-selected and low-weight regions
+Information-theoretic analysis quantify statistical dependence between regional signals, but
+they do not directly describe the geometric organization of individual temporal trajectories.
+To obtain a complementary view of temporal structure, we use tools from topological data
+analysis. The main idea is to represent each regional time series as a point cloud through
+delay-coordinate embedding and then summarize the shape of this point cloud using persistent
+homology. Using the regional time series ⃗xi = (xi1, . . . , xil), we reconstruct the signal of each
+region in a delay-coordinate space.
+Definition 4.4 (Delay-coordinate embedding). Let d ∈N and τ ∈N satisfy l −(d −1)τ ≥1.
+The delay-coordinate embedding of ⃗xi is the point cloud Yi(d, τ) ⊂Rd formed by the vectors
+⃗y i
+t = (xi,t+kτ)d−1
+k=0 ∈Rd,
+t = 1, . . . , l −(d −1)τ.
+Each point ⃗y i
+t contains several delayed values of the same signal and therefore represents a
+short temporal fragment of the original dynamics. Takens’ theorem states that, for a smooth
+dynamical system on a compact manifold and a generic scalar observation, sufficiently many
+delayed observations define an embedding of the underlying state space into a Euclidean delay-
+coordinate space Takens (1981). This theorem motivates the construction, but does not by
+itself guarantee an exact finite-sample reconstruction for noisy fMRI time series. The delay
+embedding transforms a one-dimensional time series into a point cloud whose shape reflects
+recurrent temporal patterns Myers et al. (2019).
+We then describe this point cloud quantitatively.
+Definition 4.5 (Vietoris–Rips filtration). Let Y ⊂Rd be a finite point cloud. For ε ≥0, the
+Vietoris–Rips complex Kε(Y ) is the abstract simplicial complex whose simplices are the finite
+subsets σ ⊆Y such that ∥u −v∥2 ≤ε for all u, v ∈σ. The family {Kε(Y )}ε≥0 is a filtration,
+since Kε1(Y ) ⊆Kε2(Y ) whenever ε1 ≤ε2.
+7

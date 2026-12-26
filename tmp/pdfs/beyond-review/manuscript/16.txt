@@ -1,0 +1,43 @@
+Ganmor, E., Segev, R., and Schneidman, E. (2011). Sparse low-order interaction network underlies
+a highly correlated and learnable neural population code. Proceedings of the National Academy
+of Sciences, 108(23):9679–9684.
+Gatica, M., Cofré, R., Mediano, P. A. M., Rosas, F. E., Orio, P., Diez, I., Swinnen, S. P., and
+Cortes, J. M. (2021). High-order interdependencies in the aging brain. Brain Connectivity,
+11(9):734–744.
+Haufe, S., Meinecke, F., Görgen, K., Dähne, S., Haynes, J.-D., Blankertz, B., and Bießmann, F.
+(2014). On the interpretation of weight vectors of linear models in multivariate neuroimaging.
+NeuroImage, 87:96–110.
+Haynes, J.-D. and Rees, G. (2006). Decoding mental states from brain activity in humans. Nature
+Reviews Neuroscience, 7(7):523–534.
+Hlinka, J., Paluš, M., Vejmelka, M., Mantini, D., and Corbetta, M. (2011). Functional connectivity
+in resting-state fMRI: Is linear correlation sufficient? NeuroImage, 54(3):2218–2225.
+Human Connectome Project (2017). 1200 subjects data release reference manual. Washington
+University School of Medicine and University of Minnesota. https://www.humanconnectome.
+org/study/hcp-young-adult.
+Ince, R. A. A., Giordano, B. L., Kayser, C., Rousselet, G. A., Gross, J., and Schyns, P. G. (2017).
+A statistical framework for neuroimaging data analysis based on mutual information estimated
+via a Gaussian copula. Human Brain Mapping, 38(3):1541–1573.
+Talesh Jafadideh, A. and Mohammadzadeh Asl, B. (2022). Topological analysis of brain dynamics
+in autism based on graph and persistent homology. Computers in Biology and Medicine,
+150:106202.
+Kim, H., Hahm, J., Lee, H., Kang, E., Kang, H., and Lee, D. S. (2015). Brain networks engaged
+in audiovisual integration during speech perception revealed by persistent homology-based
+network filtration. Brain Connectivity, 5(4):245–258.
+Kirova, V., Kadieva, D., Vlasenko, D., Blank, I. B., and Ratnikov, F. (2025). Decoding cognitive
+states from fMRI using classical machine learning and temporal dynamics analysis: An
+interpretable approach using the Human Connectome Project. bioRxiv 2026.05.29.728756.
+Kriegeskorte, N. and Douglas, P. K. (2019). Interpreting encoding and decoding models. Current
+Opinion in Neurobiology, 55:167–179.
+Kumar, S., Shovon, A.-R., and Deshpande, G. (2023). The robustness of persistent homology of
+brain networks to data acquisition-related non-neural variability in resting state fMRI. Human
+Brain Mapping, 44(13):4637–4651.
+Li, X., Zhou, Y., Dvornek, N., Zhang, M., Gao, S., Zhuang, J., Scheinost, D., Staib, L. H.,
+Ventola, P., and Duncan, J. S. (2021). BrainGNN: Interpretable brain graph neural network
+for fMRI analysis. Medical Image Analysis, 74:102233.
+Logothetis, N. K. (2008). What we can do and what we cannot do with fMRI. Nature,
+453(7197):869–878.
+Mondal, M., Yadav, Y., Jost, J., and Samal, A. (2025). Node persistence from topological data
+analysis reveals changes in brain functional connectivity. Patterns, 7(3).
+Myers, A., Munch, E., and Khasawneh, F. A. (2019). Persistent homology of complex networks
+for dynamic state detection. Physical Review E, 100(2):022314.
+16

@@ -1,0 +1,51 @@
+The cyclic-shift baselines shown in Fig. 3 produced only small changes in total persistence,
+with ∆P(D1) ranging from approximately −0.003 to −0.065. Thus, the loop-like structures
+detected by persistent homology are largely preserved under cyclic re-indexing and are only
+weakly dependent on the temporal origin of the signal. Combined with the paired comparisons in
+Table 3, this suggests that the larger persistence of low-weight regions reflects geometric features
+stable under temporal shifts.
+The shuffle surrogates produced substantially larger changes in total persistence, with ∆P(D1)
+ranging from approximately −0.97 to −0.12. Since ∆P(D1) is defined as the original value
+minus the surrogate mean, these negative values indicate that random permutation of time
+points increases mean H1 persistence relative to the original recordings. Thus, low-weight regions
+exhibit greater single-region loop-like persistence in absolute terms.
+At the same time, classifier-selected regions show a stronger response to temporal shuffling,
+consistent with the hypothesis that their delay-coordinate geometry is more closely related to
+temporal organization, although alternative explanations based on intrinsic local geometry cannot
+be excluded. Importantly, larger H1 persistence should not be interpreted as evidence of greater
+task relevance. Persistent homology characterizes recurrence geometry within individual signals
+rather than discriminative information for cognitive-state decoding. Thus, larger persistence
+in low-weight regions may reflect richer local recurrence structure without implying a greater
+contribution to classification.
+6
+Discussion
+O-information further distinguished the representation regimes. Most compact explanations
+had OI(Xc) ≈0, consistent with weak higher-order dependence or with an approximate balance
+between redundancy and synergy. In contrast, most distributed explanations exhibited positive
+O-information, indicating predominantly redundancy-dominated multivariate organization. This
+suggests that distributed cognitive-state representations may rely more strongly on broad and
+partially overlapping regional activity patterns, whereas compact representations contain less
+higher-order redundancy. However, raw O-information depends on the dimensionality of the
+analyzed system. Therefore, the substantially larger values observed for broad explanatory
+sets should not be interpreted independently of the number of included regions, and direct
+comparisons across sets of different cardinalities require additional control.
+Pairwise mutual-information analysis provided a complementary view of regional dependence.
+Classifier-selected regions exhibited stronger pairwise dependence than matched low-weight
+controls, indicating that regions contributing strongly to decoding also tend to share more
+temporally structured activity. This effect should not, however, be interpreted as evidence of
+direct functional interaction. Mutual information captures statistical dependence, and part of
+the observed coupling may arise from common task-evoked input, shared experimental timing, or
+other sources of coordinated activity.
+The topological analysis characterized a different aspect of the signals: the geometry of
+individual regional trajectories in delay-coordinate space. Across the compact states, low-weight
+regions showed systematically larger H1 total persistence than classifier-selected regions, with the
+difference remaining significant at the subject level. Thus, greater topological persistence was not
+associated with greater decoding relevance. Instead, the result suggests that low-weight regions
+exhibit richer or more persistent single-region loop-like geometry, whereas classifier-selected
+regions need not have the most topologically complex individual dynamics.
+The surrogate analyses further clarified this distinction. Cyclic temporal shifts produced only
+small changes in persistence, indicating that the observed topological summaries were largely
+insensitive to the absolute temporal origin of the signal. In contrast, random shuffling of time
+points produced substantially larger changes and generally increased H1 persistence relative to
+the original recordings. This shows that the delay-coordinate topology is sensitive to temporal
+12

@@ -1,0 +1,49 @@
+Region set
+Mean MI
+SD
+Q1
+Median
+Q3
+Max
+Selected
+0.153
+0.109
+0.059
+0.155
+0.227
+0.569
+Low-importance
+0.074
+0.068
+0.023
+0.065
+0.106
+0.299
+Table 2: Descriptive statistics of pairwise MI for selected explanatory regions Mc and low-
+importance control regions Lc.
+regions in Mc. Thus, compact high-discriminability explanations appear to rely on small sets of
+regions that provide relatively complementary evidence for the target brain state.
+In contrast, for six of the eight states in the distributed low-specificity regime, where |Mc|
+is substantially larger, we observe OI(Xc) ≫0, indicating a strong predominance of redundant
+interactions. Because O-information is dimension-dependent, the exceptionally large values for
+the Win and Loss conditions should be interpreted cautiously: these conditions also had the
+largest explanatory sets.
+Overall, the positive O-information values indicate redundancy-dominated higher-order
+dependence among the selected regions, suggesting that these cognitive states are represented
+by distributed and overlapping activity patterns across Mc. From an XAI perspective, the
+corresponding explanations are less localized and contain more duplicated information across the
+selected regions.
+For the remaining two states in this regime, the O-information was negative, indicating that
+synergistic interactions dominate over redundant ones.
+5.2
+Pairwise temporal dependence via MI
+The empirical distributions of MI values for the top Mc and low-ranked regions Lc are visualized
+in Fig. 1. As summarized in Table 2, MI was higher for selected than for low-importance regions.
+To statistically evaluate the difference between these two empirical distributions, we applied
+the two-sample KS test, which formally assesses whether two samples originate from the same
+underlying distribution. The test yielded a KS statistic of 0.3906 with a p-value of 4.21 × 10−9,
+indicating a substantial difference between the empirical distributions of MI values. Because MI
+values are not fully independent, the KS p-value should be interpreted descriptively rather than
+as an exact significance level. The result nevertheless indicates a clear distributional difference
+between classifier-selected and low-weight regions.
+10

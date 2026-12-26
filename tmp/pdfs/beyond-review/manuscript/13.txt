@@ -1,0 +1,52 @@
+ordering rather than merely to the marginal distribution of BOLD values. At the same time,
+classifier-selected regions showed a stronger response to temporal shuffling, consistent with their
+delay-coordinate geometry being more closely tied to sequential temporal organization. This
+interpretation should remain cautious, however, because differences in persistence may also reflect
+local geometric or autocorrelation properties of the signals rather than task-specific information
+itself.
+Limitations.
+Several limitations concern the information-theoretic and topological analyses.
+First, O-information was compared across region sets with substantially different cardinalities.
+Since its magnitude depends on system dimension, future analyses should include size-matched
+subsampling, normalized variants, or other cardinality-controlled comparisons before attributing
+differences solely to representational organization. Second, pairwise mutual-information values
+are not statistically independent because multiple region pairs share subjects and regions.
+Consequently, distribution-level tests should be interpreted primarily as evidence of systematic
+differences rather than as exact inferential significance; subject-level resampling or hierarchical
+models would provide a more rigorous assessment.
+Third, pairwise dependence does not distinguish direct interregional interaction from depen-
+dence induced by shared task timing or common inputs. Future work should therefore repeat the
+analysis after task-regressor residualization or use surrogate schemes that preserve within-region
+temporal structure while disrupting interregional alignment. Finally, the topological analysis
+depends on the chosen delay-embedding parameters, distance metric, and persistence summary.
+Although the observed effects were consistent across states, robustness to alternative embedding
+dimensions, delays, and topological summaries should be tested explicitly. More generally,
+persistent homology characterizes the geometry of individual temporal trajectories and should
+not be interpreted as a direct measure of discriminative information, functional connectivity, or
+causal interaction.
+7
+Conclusion
+We formulated the analysis of decodable cognitive states in task-fMRI as a post-decoding
+hypothesis-testing problem. Rather than treating an interpretable decoder as the final output, we
+used it to define state-specific region sets and tested whether they exhibit distinctive statistical
+and temporal structure. This extends interpretability from variable selection to the validation of
+structural properties of learned representations.
+Our results support three main conclusions. First, in the compact high-discriminability regime,
+classifier-selected regions exhibit stronger pairwise temporal dependence than matched low-weight
+controls. The distribution of MI values for Mc was consistently shifted toward larger values
+than that for Lc, and a two-sample KS comparison revealed a clear distributional difference.
+Thus, selected regions are not only individually predictive but are also associated with stronger
+interregional dependence.
+Second, flow-matching estimation of O-information revealed a clear distinction between
+compact and distributed representation regimes. States in the compact high-discriminability
+regime showed OI(Xc) ≈0, indicating weak higher-order dependence and relatively independent
+or complementary regional signatures.
+In contrast, states in the distributed low-specificity
+regime showed substantially positive OI(Xc), indicating redundancy-dominated higher-order
+structure and overlapping activity patterns across larger region sets. This provides a quantitative
+characterization of localized versus distributed cognitive-state representations.
+Third, the topological surrogate analysis showed that regional time series geometry is largely
+stable under cyclic re-indexing but changes substantially under random shuffling. Since shuffling
+preserves the distribution of signal values while destroying temporal order, this suggests that
+the topology of delay-coordinate embeddings is constrained by the sequential organization of
+13

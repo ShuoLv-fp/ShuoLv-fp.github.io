@@ -1,0 +1,65 @@
+Table 1: Two brain states for each cognitive task, between which classification is made.
+Cognitive task
+State 1
+State 2
+Working Memory
+0-back
+2-back
+Gambling
+Win
+Loss
+Motor Task
+Left hand/foot
+Right hand/foot
+Language Processing
+Story
+Math
+Social Cognition
+Random motion
+Mental interaction
+Relational Processing
+Relation
+Similarity
+Emotion Processing
+Neutral
+Fear
+synergistic cortical subsystems not visible from pairwise functional connectivity.
+Topological methods have also been used to describe fMRI data.
+Persistent homology
+and graph filtrations have been applied to task-based and resting-state functional connectivity
+networks to obtain threshold-free multiscale descriptions of network organization (Kim et al.,
+2015; Wong et al., 2016; Anderson et al., 2018; Stolz et al., 2021; Ryu et al., 2023; Das et al., 2023),
+while related approaches have analyzed dynamic connectivity, robustness to acquisition variability,
+and disease- or aging-related changes (Talesh Jafadideh and Mohammadzadeh Asl, 2022; Xing
+et al., 2022; Kumar et al., 2023; Mondal et al., 2025). Saggar et al. Saggar et al. (2018) used
+TDA to track task transitions in whole-brain activity maps, Ellis et al. Ellis et al. (2019) studied
+persistent homology for event-related fMRI, and Cassidy et al. Cassidy et al. (2015) showed
+that topological summaries can distinguish brain activity states. More recent dynamic TDA
+methods encode fMRI sequences as time-varying complexes, barcodes, or persistence diagrams
+for temporal tracking, clustering, and trajectory analysis Songdechakraiwut and Chung (2020);
+Rieck et al. (2020). Our analysis is complementary to these approaches.
+3
+Data and problem setup
+Kirova et al. (2025) proposed an interpretable classification pipeline for task-based fMRI data
+from the Human Connectome Project Elam et al. (2021). In their approach, each fMRI data
+unit was represented by a vector of mean regional activations, and linear classifiers were used
+to identify brain regions whose activity was most strongly associated with individual cognitive
+states. This analysis showed that several brain states can be decoded with high accuracy from
+compact and largely state-specific sets of regions, whereas other states require substantially larger
+and more distributed sets of contributing regions.
+The fMRI data were obtained from the Human Connectome Project (HCP) 1200 Subjects
+Release Human Connectome Project (2017). The sample included 581 healthy, right-handed
+participants. Participants completed a series of task-based fMRI paradigms Barch et al. (2013)
+designed to assess seven major cognitive domains, sampling the diversity of large-scale human brain
+networks: visual, motion, somatosensory, and motor systems; category-specific representations;
+working memory and cognitive control systems; language processing, including semantic and
+phonological processing; social cognition, including Theory of Mind; relational processing; and
+emotion processing. A detailed description of all tasks is provided in Appendix A. Each participant
+performed seven tasks with two conditions, resulting in 14 distinct brain states, summarized in
+Table 1, and 8134 fMRI data units in total.
+Thus, each fMRI data unit is represented as an activity matrix X of size r × l, where each
+line ⃗xi = (xi1, . . . , xil) corresponds to the activity of the i-th brain region over a time interval
+of length l. Each element xij of the activity matrix X corresponds to the activity level of the
+i-th brain region at time point j. Brain parcellation was performed using the HCP Multi-Modal
+Parcellation (MMP) atlas, which defines 379 distinct brain regions.
+3

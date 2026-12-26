@@ -1,0 +1,40 @@
+Declaration of Generative AI and AI-assisted Technologies in the
+Writing Process
+During the preparation of this work, the authors used ChatGPT to improve grammar and
+readability, to assist with LaTeX formatting and compilation, and to support the writing and
+debugging of Python code used for data analysis. After using this tool, the authors reviewed and
+edited the content as needed, verified all generated code and results, and take full responsibility
+for the content of the publication.
+Code availability
+https://github.com/dopeyhex/topofmri.
+References
+Anderson, K. L., Anderson, J. S., Palande, S., and Wang, B. (2018). Topological data analysis of
+functional MRI connectivity in time and space domains. In Connectomics in NeuroImaging,
+volume 11083, pages 67–77. Springer.
+Barch, D. M., Burgess, G. C., Harms, M. P., Petersen, S. E., Schlaggar, B. L., Corbetta, M.,
+Glasser, M. F., Curtiss, S., Dixit, S., Feldt, C., Nolan, D., Bryant, E., Hartley, T., Footer, O.,
+Bjork, J. M., Poldrack, R., Smith, S., Johansen-Berg, H., Snyder, A. Z., and Van Essen, D. C.
+(2013). Function in the human connectome: Task-fMRI and individual differences in behavior.
+NeuroImage, 80:169–189.
+Bessadok, A., Mahjoub, M. A., and Rekik, I. (2023). Graph neural networks in network neuro-
+science. IEEE Transactions on Pattern Analysis and Machine Intelligence, 45(5):5833–5848.
+Bounoua, M., Franzese, G., and Michiardi, P. (2024). SΩI: Score-based O-information estimation.
+In Proceedings of the 41st International Conference on Machine Learning.
+Butakov, I., Semenenko, A., Kirova, V., Frolov, A., and Oseledets, I. (2025). FMMI: Flow
+matching mutual information estimation. arXiv preprint arXiv:2511.08552.
+Cassidy, B., Rae, C., and Solo, V. (2015). Brain activity: Conditional dissimilarity and persistent
+homology. In 2015 IEEE 12th International Symposium on Biomedical Imaging (ISBI), pages
+1356–1359.
+Cover, T. M. and Thomas, J. A. (2005). Elements of Information Theory. John Wiley & Sons,
+Ltd.
+Das, S., Anand, D. V., and Chung, M. K. (2023). Topological data analysis of human brain
+networks through order statistics. PLOS ONE, 18(3).
+Elam, J. S., Glasser, M. F., Harms, M. P., Sotiropoulos, S. N., Andersson, J. L. R., Burgess, G.
+C., Curtiss, S. W., Oostenveld, R., Larson-Prior, L. J., Schoffelen, J. M., Hodge, M. R., Cler,
+E. A., Marcus, D. M., Barch, D. M., Yacoub, E., Smith, S. M., Ugurbil, K., and Van Essen, D.
+C. (2021). The Human Connectome Project: A retrospective. NeuroImage, 244:118543.
+Ellis, C. T., Lesnick, M., Henselman-Petrusek, G., Keller, B., and Cohen, J. D. (2019). Feasibility
+of topological data analysis for event-related fMRI. Network Neuroscience, 3(3):695–706.
+Galeano Munoz, S. P., Bounoua, M., Franzese, G., Michiardi, P., and Filippone, M. (2025).
+TENDE: Transfer entropy neural diffusion estimation. arXiv:2510.14096.
+15

@@ -1,0 +1,48 @@
+Information-Theoretic and Temporal Organization of
+Cognitive-State Representations in fMRI
+Valeriya Kirova1,*
+Aleksandr Levin2
+Ivan Butakov3,4,5
+Alexander Semenenko3
+Alexey Frolov3
+1 University MEPhI, Moscow, Russia
+2HSE University, Moscow, Russia
+3Applied AI Institute, Moscow, Russia
+4Institute of Numerical Mathematics, Russian Academy of Sciences, Moscow, Russia
+5 Moscow Independent Research Institute of Artificial Intelligence, Moscow, Russia
+*Corresponding author: lera.orlanovna@gmail.com
+Abstract
+Decoding models can identify brain regions predictive of cognitive states, but they do
+not directly reveal how information is organized across those regions. We therefore analyze
+task-fMRI representations beyond decoding by characterizing their pairwise dependence,
+higher-order information structure, and temporal geometry. Using task-fMRI data from
+the Human Connectome Project, we first reproduce the feature-selection procedure of a
+previously proposed interpretable decoding pipeline and recover the same state-specific sets of
+classifier-relevant brain regions. We then compare these regions with low-importance controls.
+Classifier-selected regions exhibit stronger pairwise mutual information, indicating stronger
+statistical dependence between their temporal activity patterns. Higher-order analysis using
+O-information further shows that cognitive states represented by small sets of predictive
+regions tend to exhibit weak higher-order dependence, whereas states requiring broader sets
+of regions tend to show stronger redundancy-dominated organization. Finally, persistent-
+homology analysis of delay-coordinate embeddings reveals systematic differences in the
+temporal geometry of selected and low-importance regions. Low-importance regions exhibit
+greater topological persistence, whereas classifier-selected regions are more strongly affected
+by temporal shuffling. Together, these results show that regions identified by decoding models
+differ not only in predictive importance but also in the way their activity is statistically and
+temporally organized.
+Keywords
+fMRI, cognitive state decoding, mutual information, O-information, higher-order
+interactions, information theory, flow matching, temporal dynamics, functional connectivity,
+persistent homology, topological data analysis, Human Connectome Project.
+1
+Introduction
+Functional magnetic resonance imaging (fMRI) provides a non-invasive way to study task-
+evoked brain activity through blood-oxygen-level-dependent (BOLD) signals (Ogawa et al., 1990;
+Logothetis, 2008). Task-fMRI data are naturally high-dimensional and spatiotemporal: each
+recording contains activity patterns distributed across many brain regions and evolving over
+time (Barch et al., 2013; Pereira et al., 2009). This makes fMRI a challenging but informative
+domain for machine learning methods aimed at decoding cognitive states and interpreting the
+neural structure underlying such predictions.
+Decoding models are widely used in neuroimaging to identify brain regions and activity
+patterns that are predictive of cognitive states (Haynes and Rees, 2006; Norman et al., 2006; Tong
+1

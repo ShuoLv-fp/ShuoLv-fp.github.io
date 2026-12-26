@@ -1,0 +1,58 @@
+flow-matching regression objective and affine interpolation paths are extended naturally to this
+multidimensional-time setting. This technique is also applicable to other information-theoretic
+quantities, such as transfer entropy Galeano Munoz et al. (2025).
+In this part of the analysis, we reproduce the OI(Xc) estimation protocol proposed by Butakov
+et al. (2025) and apply it to the fMRI representations considered in this study. We estimate
+OI(Xc) for the selected region set Mc of each brain-state class c from both regimes: the compact
+high-discriminability regime and the distributed low-specificity regime. Our goal is to compare
+whether compact states with a small number of significant regions and distributed states with
+substantially larger selected region sets differ in their higher-order dependence structure.
+For every region i ∈Mc, we use the mean regional activation xi and collect its values across
+all 581 fMRI data units. This gives one empirical vector
+Xi =
+(︂
+x(1)
+i , . . . , x(581)
+i
+)︂
+.
+Thus, we obtain |Mc| such vectors, one for each selected region. Taken together, these vectors
+define an empirical joint distribution of mean activations over the selected regions,
+Xc =
+(︁
+Xi, . . . , X|Mc|
+)︁
+.
+We then estimate OI(Xc) to characterize higher-order dependence among the selected regions of
+brain state class c. Since OI(Xc) distinguishes redundancy-dominated from synergy-dominated
+multivariate structure, this analysis allows us to test whether compact and distributed cognitive
+states differ in the way information is shared among their selected regions.
+Following the experimental setup of Butakov et al. (2025), for each setup from the fMRI
+dataset we perform 10 independent runs with different random seeds. In each run, the dataset of
+581 samples is split into training and test sets with a 70%/30% ratio. Due to the limited dataset
+size, training employs full-batch updates and therefore consists of one gradient step per epoch
+for 104 epochs. For each run, we compute the median OI(Xc) over the last 100 training epochs
+on the test set. The seed-wise median values are then compared across brain states.
+4.2
+Pairwise dependence of classifier-selected and low-weight regions
+Mutual information (MI) provides a general information-theoretic measure of statistical depen-
+dence between random variables, quantifying how much information one variable contains about
+another Cover and Thomas (2005); Polyanskiy and Wu (2025). Unlike the correlation coefficient,
+which captures only linear relationships, MI can reveal more complex dependencies. In this
+study, we leverage MI to demonstrate that the selected significant brain regions share meaningful
+interdependencies and perform a quantitative analysis of these relationships.
+Definition 4.2 (Differential entropy). Let X be a continuous random vector with probability
+density function π(x). The differential entropy of X is defined as
+h(X) = −EX log π(X).
+Definition 4.3 (Mutual information). Let X and Y be random vectors with joint distribution
+ΠX,Y and marginal product distribution ΠX⊗ΠY . The MI between X and Y is defined as the
+Kullback–Leibler divergence between the joint distribution and the product of marginals:
+I(X; Y ) = DKL (ΠX,Y ∥ΠX⊗ΠY ) .
+Provided that the corresponding probability density functions exist, this can be written as
+I(X; Y ) = E
+[︃
+log π(X, Y )
+π(X)π(Y )
+]︃
+= h(X) + h(Y ) −h(X, Y ).
+6

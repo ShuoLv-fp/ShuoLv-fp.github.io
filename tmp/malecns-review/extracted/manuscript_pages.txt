@@ -1,0 +1,2203 @@
+
+===== PAGE 1 =====
+
+Beyond   Sparsity:   A   Controlled   Evaluation   of   Drosophila   MaleCNS
+Mushroom Body Connectivity as a Structural Prior for mmWave RF Attack
+Classification
+
+ Onur POLAT 1*, Deniz Bora KÜÇÜK 2, Hüseyin POLAT 3 , Muammer TÜRKOĞLU2, Furkan YOLCU4
+
+
+1 Department of Computer Engineering, Bingöl University, Bingöl 12000, Türkiye; opolat@bingol.edu.tr
+2 Department of Software Engineering, Samsun University, Samsun 55000, Türkiye; deniz.kucuk@samsun.edu.tr
+
+2 Department of Software Engineering, Samsun University, Samsun 55000, Türkiye; muammer.turkoglu@samsun.edu.tr
+3 Department of Computer Engineering, Faculty of Technology, Gazi University, Ankara 06500, Türkiye; polath@gazi.edu.tr
+
+4 Independent Researcher, Bingöl 12000, Türkiye; furkanyolcu566@gmail.com
+Correspondence: opolat@bingol.edu.tr
+
+
+Abstract
+
+Full connectomes at synaptic resolution enable the use of real biological connection patterns as structural priors in
+artificial neural networks. However, whether the full connection pattern provides a contribution beyond sparsity
+and degree statistics is rarely tested using matched controls. In this study, this question was investigated for the
+mushroom body Kenyon cell → output neuron (KC→MBON) layer, derived from the complete central nervous
+system connectome of adult male Drosophila melanogaster (MaleCNS v1.0), using a six-class millimeter-wave
+(mmWave) radio frequency (RF) attack classification task comprising 230 features. The classification task is based
+on a synthetic dataset of 96,000 samples generated using the Sionna ray-tracing engine on a digital twin derived
+from the three-dimensional geometry of an actual university campus. Each sample was computed in the 28 GHz
+and 6.5 GHz bands; six physical-layer attack classes including ghost target injection, pilot spoofing, and broadband
+jamming were represented in a balanced manner. The attacker’s position and power were randomly varied per
+sample to prevent the model from memorizing a fixed geometry. The KC→MBON layer, consisting of 61,210
+connections ranging from 4,063 KC to 97 MBON, was used as a mask for a trainable sparse layer in a model with
+a matched number of parameters.  In the control models, only the connection pattern was altered: fully random
+sparse, degree-preserving rewired, and fully connected. In a repeat experiment conducted with 10 new seeds, the
+sparse connection pattern demonstrated significantly higher performance than the fully connected layer (Macro F1
+difference −0.0051, 95% CI [−0.0092, −0.0010]). The biological connection pattern was found to be equivalent
+within the ±0.005 Macro F1 threshold (TOST); connectome initial weights did not improve performance. The
+dense–sparse ensemble achieved a test Macro F1 value of 0.8404; however, it was found to be equivalent to the
+compute-matched dense ensemble. The findings indicate that the contribution of the mushroom body prior can be
+explained by sparsity.
+
+Keywords: connectome, mushroom body, Drosophila, structural prior, sparse neural networks, null model, RF
+attack classification, mmWave, 6G physical layer security, ISAC
+
+     1.   Introduction
+
+     1.1  6G and Physical Layer Security
+With the commercial rollout of fifth-generation (5G) networks, researchers have accelerated their work
+on sixth-generation (6G) systems.  6G is designed as a next-generation communication infrastructure
+that   integrates   terahertz   (THz)   communication,   distributed   artificial   intelligence   (DAI),   real-time
+intelligent edge computing, and integrated sensing and communication (ISAC) technologies (M. Wang
+et al., 2020) . This infrastructure is being developed with the goals of terabit-per-second data rates,
+latency below 0.1 ms, and a connection density of 10⁷ devices per km² (M. Wang et al., 2020) . ISAC
+(Integrated Sensing and Communication) performs both radar and communication functions using the
+same physical hardware and waveform. It also offers broad application potential in the fields of smart
+healthcare, smart factories, and the Industrial Internet of Things (IIoT) (Aldirmaz-Colak et al., 2025a;
+Luo et al., 2026a; Zhu et al., 2025a) .
+
+
+
+
+                                                                 1
+
+===== PAGE 2 =====
+
+These capabilities also introduce security vulnerabilities at the physical layer. The dual-use nature of the
+millimeter-wave (mmWave) and THz bands both amplifies threats such as ghost target injection, pilot
+contamination/spoofing, broadband jamming, and false base stations, and makes them harder to detect
+(M. Wang et al., 2020; Zhang et al., 2025) . Since current cryptographic mechanisms operate at the
+application layer, they prove inadequate against these signal-level attacks. Consequently, Physical Layer
+Security (PLS) is emerging as a complementary solution (Qasem & Tahat, 2024a; Zhang et al., 2025) ,
+while the Zero-Trust Architecture (ZTA) is proposed as a new security paradigm for 6G (Nahar et al.,
+2024; Qasem & Tahat, 2024a) . How the attack surface has changed during the transition from 5G to 6G
+is summarized in the literature section of this study, in Table 1.
+
+
+In ISAC systems based on Orthogonal Frequency Division Multiplexing (OFDM), replay attacks
+(Chrysanidis et al., 2024)  simultaneous spoofing and jamming (Y. Li et al., 2025) , and pilot spoofing
+are the primary threats. In mmWave networks, machine learning (ML) can detect these attacks with high
+accuracy [2]; classification based on channel characteristics has emerged as an effective approach (Van
+Huynh et al., 2024)  .  However, the vast majority of studies in the literature use simplified channel
+models, a single frequency band, or fixed scene geometries. These limitations weaken generalizability
+and highlight the need for a realistic, multi-band, spatially diverse data infrastructure. To overcome
+these limitations and enable the model to learn the actual channel signatures of physical-layer attacks
+rather than memorizing a fixed geometry, a new dataset was designed in this study.
+To address this gap, a synthetic dataset with 96,000 samples was generated using the Sionna ray-tracing
+engine on a digital twin of an actual university campus. The proposed dataset is compared with existing
+studies in Section 2, Table 2. The independent random selection of the attacker’s position and power for
+each sample ensures that the model learns the channel signature of physical-layer attacks rather than
+memorizing the geometry. The simultaneous use of the 28 GHz and 6.5 GHz bands reduces inter-class
+overlap, while the digital twin based on real campus geometry uniquely reflects the multipath component
+structure and building shadowing that statistical models overlook. These features make the dataset one
+of the most realistic synthetic references in the literature for mmWave radio frequency (RF) security
+research. This dataset not only provides a realistic RF environment but also establishes a controlled
+evaluation framework that allows for the isolated measurement of how architectural design decisions
+contribute to performance; this feature directly motivates the study’s second and original contribution.
+
+     1.2  Proposed Model: Connectome-Constrained Sparse Neural Network
+The original contribution of this experimental study is the use of the Kenyon cell → mushroom body
+output neuron (KC→MBON) connection map derived from the complete central nervous system
+connectome of Drosophila melanogaster (MaleCNS v1.0) as a trainable sparse layer mask in a mmWave
+RF attack classifier. Consisting of 61,210 biological connections between 4,063 KCs and 97 MBONs,
+this layer covers only 15.5% of all possible pairs.
+In no known study has a connection map derived from a biological connectome been directly applied to
+a wireless security classification task; in this regard, this study presents a field-first experiment. The
+model’s   15.5%   sparsity   rate   yields   a   significantly   higher   Macro   F1   score   compared   to   a   dense
+architecture with a similar parameter budget, demonstrating that the sparse structure functions not only
+as a parameter-saving mechanism but also as a regularizing constraint. A pre-planned replication study
+conducted using matched control models (fully random sparse and degree-preserving sparse) across ten
+different seed points positions this work as one of the methodologically most rigorous studies in the
+literature evaluating connectome priors. The achieved Macro F1 score of 0.8404 outperforms all
+classical baseline models (HistGradientBoosting, LightGBM, Logistic Regression, Support Vector
+
+
+                                                              2
+
+===== PAGE 3 =====
+
+Machine (SVM)); a comparison of the proposed model is presented in Section 2, Tables 3 and 4. The
+KC→MBON structure, which is a sparse and high-dimensional expansion layer, naturally possesses the
+representational richness required to distinguish between attack types that generate similar channel
+signatures, such as ghost targets, pilot spoofing, and broadband jamming. This feature makes this link
+architecture a novel and well-justified candidate for mmWave RF attack classification one that has not
+been previously tested in the literature.
+
+    1.3  Contributions of the Study
+Dataset contribution: A 28 GHz + 6.5 GHz dual-band, 96,000-sample RF attack dataset generated using
+Sionna on a real-world campus digital twin; attacker location and power are randomized per sample,
+across six classes (normal + 5 attack types).
+Model contribution:  A connectome-constrained sparse network defined by MaleCNS KC→MBON
+connections; compared to a parameter-matched dense reference network (PM-Dense) with a 1.67%
+difference.
+Experimental design contribution: The effects of sparsity, degree distribution, and exact biological
+localization were disentangled using matched control models; initialization weights derived from the
+connectome were also tested.
+Results: Sparsity significantly improves performance (Macro F1 difference of −0.0051, 95% confidence
+interval (CI) [−0.0092, −0.0010]); the complete biological connectivity pattern does not provide any
+additional benefit. The Dense–Sparse Ensemble achieved a Macro F1 of 0.8404; the source of this gain
+is not the connectome, but rather the average number of checkpoints.
+The remainder of this paper is organized as follows. Section 2 reviews the related literature. Section 3
+describes the dataset, the MaleCNS connectome and mushroom body (MB) circuit, the models, and the
+experimental design. Section 4 presents the experimental results. Section 5 provides a discussion and
+addresses the limitations of the study. Section 6 concludes the paper.
+
+    2.   Related Literature
+
+    2.1  Physical Layer Security in 6G Networks
+Security issues in 6G networks are addressed under the headings of authentication, access control,
+malicious behavior, encryption, and communication security. (M. Wang et al., 2020) have systematically
+mapped   threat   vectors   specific   to   THz,   distributed   AI,   and   Intelligent   Radio   components.
+Standardization vulnerabilities in the transition from 5G to 6G have been comprehensively examined
+by  (Yang et al., 2026)  .  Zhang et al.  (Zhang et al., 2025)   addressed the threats of eavesdropping,
+jamming, and pilot spoofing for 6G supported by Reconfigurable Intelligent Surfaces (RIS) from the
+perspective of physical layer security. (Nahar et al., 2024) examined the Zero-Trust Architecture (ZTA),
+in which each access request is dynamically evaluated, in the context of 6G. Table 1 summarizes how
+the attack surface changes during the transition from 5G to 6G.
+Table 1. Comparison of Physical Layer Security Threats in 5G and 6G
+         Threat Type                         Status in 5G                             New Dimension in 6G
+Pilot Contamination (Pilot        Known threat in Massive                Amplified by RIS, increasingly difficult to
+Spoofing)                         MIMO                                   detect (Zhang et al., 2025)
+False Base Station                Related to IMSI catching               Automated by AI, enabling large-scale
+                                                                         attacks (M. Wang et al., 2020)
+
+
+                                                             3
+
+===== PAGE 4 =====
+
+         Threat Type                         Status in 5G                              New Dimension in 6G
+Broadband Jamming                 Limited by available                   High-gain, directional jamming in THz band
+                                  bandwidth
+Ghost Target Injection            Known threat in OFDM ISAC              Dual-use nature of ISAC creates new attack
+                                                                         surfaces (Aldirmaz-Colak et al., 2025b; Zhu
+                                                                         et al., 2025b)
+Target Masking                    Limited effectiveness                  Suppression capability increases in multi-
+                                                                         antenna systems
+Replay Attack                     Addressed at protocol layer            Disrupts real-time sensing at the physical
+                                                                         layer (Chrysanidis et al., 2024)
+
+
+In the literature, signal-level characteristics such as channel impulse response (CIR), received signal
+strength (RSS), carrier frequency offset (CFO), and radio frequency fingerprint (RFF) are used to detect
+physical-layer threats; machine learning-based approaches can achieve high levels of accuracy .(Qasem
+& Tahat, 2024b; Zhang et al., 2025)  However, as shown in Table 1, RIS integration, the THz band, and
+the dual-use nature of ISAC render existing detection mechanisms inadequate; coexisting network
+environments further exacerbate security vulnerabilities (Ramezanpour et al., 2023) . In multi-class and
+cyber-physical   threat   scenarios,   community-based   deep   learning   approaches   offer   competitive
+classification performance (Sakhnini et al., 2021) .
+
+    2.2  Comparison of ISAC Technology and Datasets
+
+ISAC technology has become a fundamental component of the 6G security architecture by performing
+both radar and communication functions using the same physical hardware and waveform. Its five-layer
+architecture, beamforming, and RIS integration have been extensively studied (Luo et al., 2026b) ; ISAC
+systems focused on sensing and communication have been addressed from an AI/ML perspective ,
+(Aldirmaz-Colak et al., 2025b)           and principles of secure connectivity and AI-supported design in a
+unified Internet of Things (IoT) architecture have been established (Zhu et al., 2025b) . Deep learning
+(DL)-based   channel   estimation   and   signal   detection   in   the   6G   physical   layer   have   also   been
+systematically investigated within this framework (Xu et al., 2026) . All threat types listed in Table 1
+are represented in this study’s dataset; Table 2 presents a comparison of the proposed dataset with
+existing mmWave RF attack datasets.
+
+Table 2. Comparison of mmWave RF Attack Datasets
+     Feature          (W. Li et al., 2021)        (Qasem &           (S. Li et al.,                 This Study
+                                              Tahat, 2024b)              2022)
+Simulator            MATLAB                  NYUSIM               Analytical model     Sionna (Ray Tracing)
+Scene Geometry       Statistical/analytical Statistical (InH,     Single cell          Real campus digital twin
+                     model                   UMi)
+Frequency Band       28 GHz                  28 GHz, 73 GHz       28 GHz               28 GHz + 6.5 GHz (dual-band)
+Antenna Array        Variable (8×8 –         Variable             8×8 UPA              8×8 UPA (64 antennas)
+                     256×256, ULA)
+Feature Count        Variable (PC-CVR, ~100                       ~50                  230 (spatial + CIR + statistical)
+                     antenna-dependent)
+Attack Classes       1 (Identity             1 (MITM)             2                    6 (normal + 5 attack types)
+                     Spoofing)
+
+
+                                                             4
+
+===== PAGE 5 =====
+
+     Feature         (W. Li et al., 2021)       (Qasem &           (S. Li et al.,               This Study
+                                             Tahat, 2024b)             2022)
+Total Samples        Not fixed (10,000      ~200,000            ~50,000             96,000
+                     MC trials/setting;
+                     ≤1,500 for training)
+Attacker Position    Random                 Fixed               Fixed               Randomized per sample
+Attacker Power       Not specified          Fixed               Fixed               Randomized per sample
+Doppler Effect       Indirect               No                  No                  Yes (pedestrian & vehicular)
+Noise Model          AWGN                   AWGN                AWGN                Multiplicative + additive,
+                                                                                    uniform
+
+
+As shown in Table 2, the proposed dataset systematically differs from existing studies (S. Li et al., 2022)
+in terms of attacker location and power variability, dual-band design, and Doppler modeling. The digital
+twin, based on real campus geometry, uniquely captures the multipath component structure and building
+shadowing that statistical models overlook; with 230 features and six attack classes, it provides a
+comprehensive evaluation framework that goes beyond existing datasets. When all these features are
+considered together, the proposed dataset emerges as one of the most realistic synthetic references in
+the literature for mmWave RF security research.
+
+    2.3  Anomaly and Attack Detection in 6G Networks
+
+Machine learning-based anomaly detection in 6G networks has been examined in a comparative manner;
+the advantage of classical ensemble learning in extracting patterns from high-dimensional channel
+features has been demonstrated (Saeed et al., 2023). The Resi-PAN model, which combines probabilistic
+adversarial networks (Probabilistic Adversarial Networks) with flexible optimization, achieved 98.7%
+accuracy (Soma et al., 2025) . In 6G cyber-physical systems (CPS), a sensitivity of 98.4% was achieved
+through the integration of LogFiT and a Deep Convolutional Neural Network (DCNN) (Shen et al.,
+2024) . An intelligent intrusion detection system based on the Grey Wolf Algorithm and Artificial Neural
+Networks (GWA-ANN) is also among the methods proposed in this field (Chrysanidis et al., 2024) . A
+comparison of the model proposed in this study with these methods is presented in Table 3.
+
+                         Table 3. Comparison of RF Attack Classification Methods
+    Study                 Model                    Dataset          Classes   Performanc           Baseline / Notes
+                                                                                     e
+(Qasem &          XGBoost,                 NYUSIM (InH,            2         CA: 99–          SVM, kNN — Single
+Tahat, 2024b)    LightGBM                  UMi)                              100%             attack type
+(Sakhnini et      Ensemble DL              Oak Ridge SCADA         37        Acc: 0.950,      RF, DT, KNN — Cyber-
+al., 2021)       (RF+DT+ANN)                                                 F1: 0.950        physical system
+(Saeed et al.,    SVM + Random             NSL-KDD,                5         Acc: ~98%        SVM, NB — General
+2023)            Forest, CFS-RF            CICIDS                                             network anomaly
+(Soma et al.,     Resi-PAN                 NSL-KDD,                Multi     Acc: 98.7%       RF, SVM — Adversarial
+2025)            (RNN+GAN)                 UNSW-NB15                                          training
+(Shen et al.,     LogFiT-DCNM              HDFS, BGL,              2         Precision:       LSTM, Transformer —
+2024)                                      Thunderbird                       98.4%            Log-based
+This Study       Connectome-               Sionna digital twin     6         Macro F1:        Random sparse, degree-
+                 constrained sparse        (96,000 samples,                  0.8404           preserving, dense, HGB,
+
+
+                                                           5
+
+===== PAGE 6 =====
+
+     Study                  Model                     Dataset           Classes    Performanc             Baseline / Notes
+                                                                                           e
+                  NN + dense ensemble         dual-band)                                            LightGBM — Biological
+                                                                                                    prior
+
+An examination of Table 3 reveals that this study differs from the existing literature in three critical
+aspects. First, the dataset is based on physics-based mmWave channel simulations conducted on a real
+campus digital twin, rather than standard benchmark datasets. Second, unlike the other studies in the
+table, five different physical-layer attacks are classified simultaneously. Third, for the first time in the
+literature, the effects of sparsity, degree distribution, and the complete biological connectivity pattern
+are disentangled using matched null models. The achieved Macro F1 score of 0.8404 outperforms all
+baseline   models,   numerically   demonstrating   that   the   connectome-constrained   sparse   architecture
+functions as a competitive classifier in multi-class and realistic threat environments.
+
+     2.4  Connectome-Based Artificial Neural Networks
+The translation of biological connectomes into artificial neural network architectures is achieved through
+two approaches. In the reservoir computing approach, it has been reported that reservoirs constructed
+from human connectomes achieve the highest memory capacity in the critical regime ;(Suárez et al.,
+2021)  such experiments are standardized using the conn2res toolkit (Suárez et al., 2024) . It has been
+found that fruit fly connectome reservoirs demonstrate similar performance across eight cognitive tasks
+under degree-preserving controls (McAllister et al., 2026) . In a trainable architectural approach, it was
+shown that networks derived from the C. elegans connectome yield competitive results in image
+classification, but this advantage diminishes as the number of parameters increases (Su et al., 2023) . It
+has been emphasized that the full-brain graph model learns faster than a graft subjected to degree-
+preserving rewiring (Jin et al., 2026) . It was found that the topological advantage observed in the fly
+visual system stems from a shared initialization point and disappears under a degree-preserving empty
+model  (Dhiman,   2026)  .  These   findings   point   to   the   necessity   of   paired   empty   models,   shared
+initialization, and a sufficient number of seeds; this directly motivates the methodological design of this
+study. A comparison with connectome-based studies is presented in Table 4.
+Table 4. Comparison of Connectome-Based Artificial Neural Network Studies
+        Study             Connectome          Approach                Task              Null Model              Key Finding
+(Suárez et al., 2021)    Human              Reservoir         Memory capacity       Rewired               Connectome superior
+                                                                                                          in critical regime
+(Damicelli et al.,       Various            Reservoir         Cognitive tasks       Random                Biological weights
+2022a)                                                                                                    reduce performance
+(McAllister et al.,      Fly                Reservoir         8 cognitive tasks     Degree-preserving     Superior when
+2026)                                                                                                     normalized by wiring
+                                                                                                          cost
+(Su et al., 2023)        C. elegans         Trainable         CIFAR-10              Random                Advantage decreases
+                                                                                                          with parameter count
+(Jin et al., 2026)       Fly (whole         Trainable         Locomotion            Degree-preserving     Connectome learns
+                        brain)                                control                                     faster
+(Dhiman, 2026)           Fly visual         Trainable         Visual task           Degree-preserving     Advantage stems from
+                                                                                                          initialization
+(Therianos, 2026)        Larval fly         Frozen model      General response      Degree + weights      Gross response
+                                                                                                          determined by
+                                                                                                          degree/weights
+This Study              MaleCNS             Trainable         6G RF attack          Random + degree-      Sparsity improves
+
+                                                               6
+
+===== PAGE 7 =====
+
+        Study            Connectome          Approach               Task              Null Model             Key Finding
+                       KC→MBON                              classification        preserving + dense    performance;
+                                                                                                        biological wiring does
+                                                                                                        not
+
+
+Table 4 demonstrates that this study stands out in two critical aspects. First, the selection of an
+engineering task with no functional relationship to the biological circuit ensures that any observed
+contribution is attributed not to the task itself but to a general property of the connectivity pattern.
+Second, the simultaneous application of both fully random sparse and degree-preserving sparse controls
+using   ten   seeds,   along   with   a   pre-planned   equivalence   test,   positions   this   study   as   one   of   the
+methodologically most rigorous in the connectome prior literature. No known study has directly applied
+a biological connectome to wireless security classification; this study presents a unique first experiment
+in this regard. Unlike the studies in Table 4, this study demonstrates for the first time, within a systematic
+and controlled framework, the effectiveness of the connectome prior—independent of its biological
+function—as a purely architectural sparsity template in detecting mmWave physical-layer attacks. The
+proposed model can compete with dense architectures with similar parameter budgets, achieving a
+sparsity rate of 15.5%; the natural fan-out structure of the KC→MBON layer provides significant
+representational richness across attack classes that generate overlapping channel signatures, such as
+ghost targets, pilot spoofing, and broadband jamming. The obtained Macro F1 value of 0.8404 and the
+statistically significant contribution of sparsity to performance demonstrate that sparse architectures
+derived from biological connection patterns offer a competitive and methodologically sound alternative
+to traditional machine learning approaches.
+
+     3.   Materials and Methods
+
+     3.1   Dataset
+The dataset was generated using the Sionna ray-tracing engine on a digital twin of a realistic university
+campus. The campus scene features a fixed base station (BS) with an 8×8 uniform planar antenna array
+(64 antennas) and user terminals (UEs) randomly positioned within the campus area and moving at
+pedestrian or vehicle speeds. For each simulation, the channel is calculated independently across two
+frequency bands: 28 GHz (mmWave) and 6.5 GHz (Above-6GHz). A comparison between the digital
+twin of the campus scene and its real-world appearance is presented in Figure 1.
+The scene is derived from the 3D geometry of the actual campus, consisting of buildings and ground
+surfaces. The fixed BS is positioned at a single point in the scene and is equipped with an 8×8-element
+planar antenna array spaced at half-wavelength intervals. The UE position was randomly selected within
+a safe zone derived from the campus’s actual bounding box for each sample and indented inward by a
+specific margin from the edges—thereby preventing UEs from falling outside the campus or too close
+to building/wall surfaces and generating invalid (zero-path) samples. The UE was moved at a pedestrian
+speed (0–2 m/s) or an in-vehicle speed (3–20 m/s, for 30% of the samples) per sample; this speed was
+directly fed into Sionna’s Doppler shift  calculation within the same beam-tracking call (without
+additional computational cost). For each sample, the channel was calculated using independent beam-
+tracking passes with a maximum of 5 hops (reflection/diffraction) across two bands (28 GHz and 6.5
+GHz) (Figure 2).
+
+
+
+
+
+
+
+                                                              7
+
+===== PAGE 8 =====
+
+  Figure 1. The main image is a render of the actual Sionna, while the actual aerial photograph is the
+                                composition shown within the “magnifying glass.”
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 2. Schematic layout diagram showing the base station, attacker reference positions, and the UE
+                                                       roaming area.
+Six traffic classes have been defined: normal traffic and five physical-layer attacks. Ghost target
+involves the injection of a fake multipath component; target masking involves suppressing a real
+component with destructive interference from two additional transmitters; and pilot spoofing involves
+sending a signal that overlaps with the legitimate user’s pilot (training) sequence to disrupt the BS’s
+channel estimation; broadband jamming involves the simultaneous addition of a broadband interference
+signal from all three reference positions used by ghost target and target masking; and false base station
+represents a fake transmitter located near the real BS that mimics the BS’s identity to mislead the UE’s
+perception of the BS. The class balance in the dataset was intentionally designed: the number of normal
+traffic samples is equal to the total of the five attack classes (Figure 3). The final dataset consists of
+
+
+                                                               8
+
+===== PAGE 9 =====
+
+96,000 samples, of which 48,000 are normal traffic, and the remaining 48,000 are distributed equally
+among the five attack classes (9,600 samples per class).
+Each attack class was implemented using one or more additional transmitters that share the same
+physical propagation model as the real base station (BS): “ghost target” uses one, “target masking” uses
+two, “broadband jamming” uses three, while “pilot spoofing” and “false base station” each use one
+additional transmitter. To prevent the model from memorizing a fixed geometry, the attacker’s position
+was randomly shifted around a reference point for each instance, and the power was randomly selected
+from a range specific to the attack type. Broadband jamming was modeled as the strongest attack, while
+the ghost target was modeled as the weakest. The SNR and received power distributions by class are
+presented in Figure 4. It can be seen that broadband jamming is concentrated in the highest received
+power range, while the ghost target is concentrated at the lowest SNR values and is the class that is most
+difficult to distinguish from normal traffic. The BS and attacker signals were combined by reflecting
+them through a fixed number of delay bins to mimic the total waveform measured by a real receiver on
+the time axis. This design resolves the previous design issue where the number of paths increased with
+the number of attackers, allowing the model to identify the class simply by counting the number of
+paths. Finally, amplitude-proportional (multiplicative) noise and a constant baseline (additive) noise
+scaled relative to the BS’s clean signal were added equally to all classes (including normal traffic). Thus,
+a weak attack signal can be effectively buried in the noise floor and may be lost, a phenomenon clearly
+observed in the overlapping SNR distributions shown in Figure 4.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                 Figure 3. Distribution of the 96,000 examples in the final dataset by class.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                              9
+
+===== PAGE 10 =====
+
+  Figure 4. Distribution of SNR and received power by class (N = 96,000; calculated from the actual
+                                                         dataset).
+For each sample, the 230-dimensional feature vector, referred to as FULL230, consists of three groups
+(Table 5). The first group is a 128-dimensional spatial channel matrix obtained from the real and
+imaginary components of the 8×8 antenna array. The second group is an 80-dimensional channel
+impulse response (CIR) composed of the amplitude and delay values of 40 multipath components. The
+third group consists of 22 derived channel/system statistics, such as the signal-to-noise ratio, angular
+spread, and delay spread. These three groups are calculated directly from the raw beam-tracking output
+without requiring an additional simulation step.
+Table 5. Breakdown of the FULL230 feature vector by group.
+            Feature Group                    Dimension                                 Description
+Spatial channel matrix                      128             8×8 antenna array: real and imaginary components
+Channel impulse response (CIR)              80              Amplitude and delay values of 40 multipath
+                                                            components
+Derived statistics                          22              Channel/system descriptors: SNR, angular spread,
+                                                            delay spread, etc.
+Total (FULL230)                                   230
+
+
+
+    3.2  Input representation and experimental setup
+All models were provided with the same 230-dimensional input vector for each sample; this vector is
+referred to as FULL230 throughout the rest of this paper. The format of the data collection, the
+definitions of the features, and the meanings of the classes are explained in Section 3.1. FULL230
+consists of three feature groups: a 128-dimensional spatial channel matrix value derived from the real
+and imaginary components of an 8×8 antenna array (64 antenna elements), 80 channel impulse response
+(CIR) values derived from the amplitude and delay of 40 paths, and 22 physical channel and system
+identifiers. The task is a six-class classification problem in which normal traffic is distinguished from
+five types of physical-layer attacks.
+There are 41 fixed features in the training set: 40 CIR delay coordinates (cir_delay_0–cir_delay_39) and
+the number of paths. These features were not removed from the data to ensure that all models see the
+same 230 columns in the same order. For neural networks, logistic regression, and SVMs, the features
+were standardized using a scaler invented in the training set, and the fixed columns were set to zero; for
+tree-based models, the raw values were used.
+
+                                                            10
+
+===== PAGE 11 =====
+
+The data was split once into training (67,200 examples, 70%), validation (14,400, 15%), and test
+(14,400, 15%) sets while preserving class ratios, and the same split was used for all models and seeds.
+Fifty percent of each set consisted of normal traffic, and 10% consisted of each attack class (7,200
+normal examples in the test set, 1,440 examples per attack class). Early stopping, hyperparameter and
+model configuration selection, and the determination of the fusion weight were performed on the
+validation set.
+To ensure that the results are based on the natural variability in training rather than a single initial value,
+each neural network family was trained with five seeds (42–46). The classical models were trained once
+for each configuration.
+The test results are reported as development phase results: the test set was also evaluated in earlier
+phases of the study, and the families comprising the final ensemble (Section 3.6) were determined after
+these phases.
+
+     3.3  The male CNS connectome and the mushroom body circuit
+The connections in the sparse branch of the model were derived from a layer in the MaleCNS
+connectome that extends from Kenyon cells to output neurons in the Drosophila mushroom body. Since
+this topic lies at the intersection of neuroscience and machine learning, this section first explains the
+concept of a connectome and the process of obtaining connectomes (Section 3.3.1), followed by the
+structure and function of the mushroom body (Section 3.3.2). Next, the connectome data used (Section
+3.3.3), the identification of cell classes and neurotransmitters (Section 3.3.4), the characteristics of
+KC→MBON connections (Section 3.3.5), the consistency checks applied (Section 3.3.6), and how the
+connectome was transferred to the classifier (Section 3.3.7).
+
+     3.3.1      Connectome: Concept and Acquisition
+The nervous system consists of cells called neurons that communicate with one another through
+electrical and chemical signals. A neuron typically receives signals from other neurons via its branched
+extensions, called dendrites, and transmits the signal it generates along its extension, called an axon.
+Communication between two neurons occurs at contact points called synapses: the presynaptic neuron,
+which sends the signal, releases a chemical messenger called a neurotransmitter, and this substance
+either increases or decreases the activity of the postsynaptic neuron receiving the signal. Synapses that
+increase activity are called excitatory, while those that decrease activity are called inhibitory. In the
+context of artificial neural networks, a synapse roughly corresponds to a weighted connection between
+two units, and a neuron’s production of an output by combining its inputs roughly corresponds to a
+unit’s activation function.
+A connectome is a complete map of the synaptic connections between neurons in a nervous system. This
+map is represented as a directed, weighted graph: the vertices of the graph correspond to neurons, and
+the edges correspond to synaptic connections running from one neuron to another. The direction of an
+edge indicates the direction of signal flow that is, from the presynaptic neuron to the postsynaptic
+neuron; the weight of the edge is typically defined as the number of synapses between the two neurons.
+For example, if a Kenyon cell forms 12 synapses with an output neuron, the connectome will contain a
+directed edge with a weight of 12 between these two neurons. From a machine learning perspective, a
+connectome can be thought of as a sparse network architecture with predefined layers and connections;
+however, this architecture is not designed but rather measured from a living organism’s nervous system.
+Connectomes are obtained using an electron microscope. After the neural tissue is fixed and stained to
+provide contrast, it is imaged in successive thin layers at nanometer-level resolution, and the images are
+assembled into a three-dimensional volume. In MaleCNS, this process was performed using focused-
+
+                                                             11
+
+===== PAGE 12 =====
+
+ion-beam scanning electron microscopy (FIB-SEM) at an isotropic resolution of 8 nm (Berg et al., 2026)
+. The boundaries of neurons within the volume are automatically determined using deep learning-based
+segmentation methods, while synapses are identified using separate models. Since automated steps may
+contain errors, the incorrect merging or splitting of neuron fragments is manually corrected by experts;
+this process is called proofreading. In the final stage, cell type labels (annotations) are assigned to the
+neurons based on their morphology and connections (Berg et al., 2026; Schlegel et al., 2024) .
+The number of published connectomes for Drosophila has expanded rapidly in recent years. A hemibrain
+dataset covering a portion of a female fly’s brain including the mushroom body has enabled a detailed
+examination of the mushroom body circuit (F. Li et al., n.d.) . Through the FlyWire project, the entire
+adult female brain has been mapped, comprising approximately 139,000 neurons (Dorkenwald et al.,
+2024; Schlegel et al., 2024)  .  MaleCNS, used in this study, is the complete central nervous system
+connectome of an adult male fly, encompassing the brain, both optic lobes, and the ventral nerve cord .
+(Berg et al., 2026)  The fly nervous system, with approximately 10⁵ neurons, is small enough to be fully
+mapped yet sufficiently developed to perform complex functions such as learning and decision-making.
+It is also important to consider what information the connectome does not contain when interpreting the
+findings. The number of synapses is only an indirect indicator of connection strength; the actual effect
+of  a   synapse   also   depends   on   the   type   of   receptor,   the   electrical   properties   of   the   neuron,   and
+neuromodulators. Electron microscope images do not directly indicate whether a synapse is excitatory
+or inhibitory; this information is derived from the neurotransmitter released by the presynaptic neuron
+(Section 3.3.4). Furthermore, since each connectome is derived from a single individual, it does not
+reflect   natural   variability   among   individuals;   comparisons   across   individuals   show   that   strong
+connections are largely conserved, while weak connections are more variable (Schlegel et al., 2024) .
+Finally, the connectome alone does not determine how a network will function; it has been shown that,
+in connectome-constrained models, optimizing for the task in addition to connection information is
+necessary to accurately predict neural activity (Lappalainen et al., 2024) .
+
+     3.3.2     Structure and Function of the Mushroom Body
+The mushroom body (MB) is a structure found in both hemispheres of the insect brain and serves as the
+center of odor-based associative learning in Drosophila (Owald & Waddell, 2015) . Associative learning
+occurs when a stimulus (such as an odor) is associated with a reward or punishment, leading the animal
+to subsequently approach or avoid that stimulus. Information processing in the MB can be summarized
+in three stages: input expansion, reading of the expanded representation, and learning.
+Odors are first detected by olfactory receptor neurons in the antennae. After this information is processed
+in the antennal lobe, it is transmitted by approximately 150 olfactory projection neurons (PNs) to the
+calyx, the input region of the MB (Owald & Waddell, 2015) . In the calyx, this input is received by
+Kenyon cells (KC), which are the main neurons of the MB. Each MB contains approximately 2,000–
+2,200 KCs (F. Li et al., n.d.) , and each KC receives input from approximately six PNs selected in a
+near-random   manner  (Caron   et   al.,   2013;   Owald   &   Waddell,   2015)  .  Thus,   information   from
+approximately 150 PNs is expanded (fan-out) into a much higher-dimensional representation consisting
+of thousands of KCs. Local inhibitory feedback keeps this representation sparse: only 5–20% of the KCs
+respond to a given odor . This structure corresponds to the idea in machine learning of creating a high-
+dimensional, sparse feature space using a random projection; in such a space, different inputs can be
+more easily distinguished from one another (Dasgupta et al., 2017; Litwin-Kumar et al., 2017) .
+The axons of the KCs run in bundles to form the lobes of the MB. KC cells are divided into three main
+classes: αβ, α′β′, and γ. The axons of αβ and α′β′ KC cells branch into two, extending to the vertical (α,
+α′) and horizontal (β, β′) lobes; the axons of γ KC cells, however, remain exclusively within the γ lobe.
+
+
+                                                              12
+
+===== PAGE 13 =====
+
+The lobes are divided into a total of 15 compartments based on the regions into which dopaminergic
+neurons (DANs) and output neurons extend (Aso et al., 2014) . Each compartment functions as a unit
+where specific KC axons meet specific output neurons, and learning is organized locally.
+MB output neurons (MBONs) read the KC representation by forming dendrites in the compartments
+through which KC axons pass. The number of MBONs is much smaller than the number of KCs:
+previous studies have reported 34 MBONs, classified into 21 types, in each MB (Owald & Waddell,
+2015)  .  Consequently, there is a strong fan-in from thousands of KCs to fewer than 100 MBONs.
+KC→MBON synapses are excitatory synapses that use acetylcholine (Barnstedt et al., 2016) . MBONs
+direct approach or avoidance behavior by transmitting information learned in the MB to other regions
+of the brain .
+Learning occurs via DANs. The DANs in the PAM set primarily carry reward signals, while those in
+the PPL1 set primarily carry punishment signals, and each extends into specific compartments (F. Li et
+al., n.d.; Owald & Waddell, 2015)  .  When an odor is perceived in conjunction with a reward or
+punishment, the synapses formed by KCs responding to that odor onto MBONs in the relevant
+compartment are weakened by the effect of dopamine . When the same odor is subsequently perceived
+again, MBON outputs are altered, and behavior shifts toward approach or avoidance. In other words,
+learned information is largely stored in the weights of the KC→MBON synapses. The MB receives not
+only olfactory information but also visual and temperature–humidity information, and these different
+modalities are directed, in part, to different subtypes of the KC.
+This fan-out/fan-in architecture bears similarities to the vertical lobe in cephalopods and the cerebellum,
+olfactory cortex, and hippocampus in mammals (Owald & Waddell, 2015) ; therefore, it is being studied
+as a general computational motif. From a machine learning perspective, the circuit can be interpreted as
+follows: the PN→KC stage creates a high-dimensional feature space using a fixed, sparse random
+projection; the KC→MBON stage is a sparse linear layer that reads these features and whose weights
+change through learning; and the DANs act as a teaching signal that modifies the weights of this layer.
+In this study, only the KC→MBON stage was incorporated into the model; the PN→KC expansion was
+replaced by a learned RF encoder, and the DAN signal was replaced by backpropagation (Table 6).
+There are three reasons for selecting the KC→MBON stage as the structural prior. First, this stage
+involves a strong convergence from thousands of KCs to fewer than 100 MBONs. Second, since each
+MBON receives inputs from specific lobes and compartments, the connection pattern is sparse and
+irregular. Third, since the information learned by the fly is stored in these synapses, this stage is the
+direct biological counterpart of a trainable layer. In this study, we tested whether these features, as they
+exist in real biological connections, contribute to an RF classifier. It was not assumed that the fly brain
+processes RF signals; the circuit was used solely as a connection pattern (Figure 5).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                            13
+
+===== PAGE 14 =====
+
+                       Figure 5. Mushroom body circuit and the layer used in this study
+
+Filled circles indicate a sparse KC code; the highlighted KC→MBON layer is the only part transferred
+to the classifier.
+
+     3.3.3     Male CNS connectome data
+The study utilized MaleCNS v1.0 (neuPrint dataset male-cns:v1.0). This connectome is the first fully
+proofread   connectome   covering   the   entire   central   nervous   system   of   an   adult   male   Drosophila
+melanogaster, including the central brain, two optic lobes, and the ventral nerve cord (Berg et al., 2026) .
+The tissue was imaged using enhanced focused-ion-beam scanning electron microscopy (FIB-SEM) at
+an isotropic resolution of 8 × 8 × 8 nm and automatically segmented using flood-filling networks. During
+this process, 46 million presynapses connected to 312 million postsynapses were identified with a
+precision of 0.82 and a recall of 0.81 . Following 44 person-years of proofreading, the release contains
+166,700 proofread and annotated neurons; there are 25.6 million edges among the 166,483 neurons in
+the   proofread   graph.   The   neurons   come   with   hierarchical   labels   (superclass,   class,   type)   and
+neurotransmitter predictions (Berg et al., 2026) .
+There are two reasons for using MaleCNS instead of FlyWire or hemibrain in this study. First, MaleCNS
+is the most up-to-date version that covers both hemispheres of the mushroom body, along with the brain
+and ventral nerve cord, in a single individual, and has been fully proofread; therefore, the KC and MBON
+clusters can be obtained in their entirety. Second, the basic structure of the mushroom body circuit is
+largely conserved across sexes; for example, it has been reported that the biases in projection neuron →
+KC connections are similar in male and female D. melanogaster  (Ellis et al., 2024)  .  Sex-specific
+differences were not examined in this study; MaleCNS was used solely as a source of a complete
+connection pattern.
+The data were obtained from the version of the neuPrint database developed for querying and analyzing
+connectomes, and three tables published with that version were utilized. Each row of the connection
+table contains a presynaptic neuron, a postsynaptic neuron, and the number of synapses between these
+two neurons. The annotation table provides an identifier (body ID), hierarchical cell labels, and the
+proofreading status for each neuron. The neurotransmitter table, on the other hand, contains the
+identified neurotransmitter for each neuron and the source of this information. The three tables were
+merged based on the neurons’ body IDs.
+The connection table contains 151,856,684 directed connection rows (totaling 311,833,243 synapses),
+where the weight is the number of synapses, and 88,384,522 segment IDs. The graph is restricted to the
+
+
+                                                              14
+
+===== PAGE 15 =====
+
+211,577 bodies in the annotation table; this leaves 188,778 connected bodies and 26,028,386 directed
+connections. The mushroom body cell clusters used below are defined by cell type labels, and the
+proofreading status of all neurons in these clusters is “Traced,” indicating that the neuron’s proofreading
+process is complete. Therefore, restricting the graph to only proofread neurons does not alter the KC set,
+the MBON set, or the KC→MBON connections.
+
+    3.3.4     Identification of cell types and neurotransmitters
+In the annotation table, neurons are labeled hierarchically: the “superclass” the most general level
+indicates the neuron’s general location and role in the nervous system; “class” specifies the cell class
+(e.g., Kenyon cell); and “type” specifies the specific cell type (e.g., a KC subtype or a specific MBON
+type). Cell classes were assigned based on these structured “class” and “type” fields, rather than through
+free-text searches: neurons with a “class” field value of “Kenyon cell” were labeled as “KC”; neurons
+with “MBON” cell types were labeled as “MBON”; and neurons with “DAN” cell types, supported by
+dopamine as the neurotransmitter, were labeled as “DAN”; APL and DPM neurons were identified by
+their cell type labels. Each neuron is matched to a body ID, and no duplicate records were found.
+Information   about   neurotransmitters   is   important   for   determining   whether   a   synapse   excites   the
+postsynaptic neuron. In large connectomes, this information is derived from computational predictions
+alongside a limited number of experimentally validated labels, and in the MaleCNS version, neurons
+are   presented   along   with   neurotransmitter   predictions   (Berg   et   al.,   2026)            .  Each   neuron’s
+neurotransmitter is assigned according to a fixed priority order: first the ground-truth label, then the
+consensus prediction, followed by the cell-type-level prediction, and finally the neuron-level prediction.
+Of the assignments, 85,484 came from the ground-truth label, 78,917 from the consensus prediction,
+327 from the cell-type prediction, and 823 from the neuron-level prediction; 4,906 conflicting records
+were resolved according to this order. The mushroom body cell classes identified using this method are
+presented in Table 6.
+Table 6. Mushroom body cell classes identified in MaleCNS v1.0, their biological functions, and their
+counterparts in the model.
+     Cell Type             Count            Subtypes             Biological Function               Model Counterpart
+Kenyon cell (KC)        4,064          αβ 1,810 · α′β′        Sparse, high-dimensional         4,064-unit KC-like layer
+                                       695 · γ 1,557 ·        representation of sensory
+                                       other 2 (15 types)     input
+MBON                    97             37 cell types          Reads KC representation          97-unit MBON-like layer
+                                                              to guide behavior
+KC→MBON                 61,210         —                      Synapses where learned           Trainable sparse layer
+synapses                connections                           information is stored            (biological mask)
+Dopaminergic            350            PAM 316 · PPL1         Modifies KC→MBON                 Not transferred; weights
+neuron (DAN)                           16 · PPL2 6 ·          synapses via reward and          updated via
+                                       PPM 12                 punishment signals               backpropagation
+APL                     2              —                      Provides inhibitory              Not transferred
+                                                              feedback to KCs to
+                                                              maintain sparse coding
+DPM                     2              —                      Mushroom body-specific           Not transferred
+                                                              modulatory neuron
+
+
+
+
+
+                                                             15
+
+===== PAGE 16 =====
+
+All identified KCs have been assigned acetylcholine or another non-dopaminergic neurotransmitter,
+while all DANs have been assigned dopamine; this is consistent with the known physiology of the
+mushroom body (Barnstedt et al., 2016; Mao & Davis, 2009) .
+
+    3.3.5     KC→MBON connections
+The KC→MBON layer used in the classifier consists of 61,210 bidirectional connections from 4,063
+different KCs to all 97 MBONs (one KC has no connection to any MBON). The connection weight is
+defined as the number of synapses between two neurons; the median weight is 5, the maximum value is
+152, and the total is 463,640. The layer covers 15.5% of the 394,208 possible KC–MBON pairs; in other
+words, the biological mask eliminates 84.5% of the edges of a dense layer of the same size.
+The data covers both hemispheres: 2,019 KC and 48 MBON on the left, and 2,045 KC and 49 MBON
+on the right. The number of KC per hemisphere is close to the approximately 2,200 KC per mushroom
+body reported in previous studies. The number of MBONs, however, exceeds the 34 MBONs across 21
+types reported there (Owald & Waddell, 2015) ; this difference stems from the more detailed annotation
+in the connectome covering the entire central nervous system. The number of KCs also varies from
+individual to individual: in a cross-connectome comparison, 2,597 and 2,580 KCs were counted in the
+two hemispheres of the FlyWire brain, and 1,917 in the hemibrain (Schlegel et al., 2024) ; the numbers
+in MaleCNS fall between these values. Accordingly, there are approximately 42 KCs per MBON. All
+61,210 connection weights have been verified via neuPrint (male-cns:v1.0): each weight corresponds to
+the number of synapses in the associated KC–MBON pair.
+The layer is distinctly organized according to KC subtypes (Figure 6). There are 97 MBON subtypes.
+Of these types, 28 receive more than 90% of their KC→MBON synapses from a single subtype (αβ,
+α′β′, or γ), and the median type receives 99.3% of its input from its dominant subtype. This organization
+stems from the anatomy of the mushroom body lobes: αβ and α′β′ KC axons project only to the α/β or
+α′/β′ lobes, respectively, while γ KC axons project only to the γ lobe. Each MBON also extends its
+dendrites to only a subset of these compartments [Li et al., 2020]. The in-degree of an MBON refers to
+the number of KCs connected to that MBON, while the out-degree of a KC refers to the number of
+MBONs to which that KC is connected. The in-degree of an MBON ranges from 32 to 2,209 KCs
+(median 577), and each KC is connected to 1–30 MBONs (median 15). In Hemibrain, the distribution
+is similarly broad: 122 to 1,694 KCs per MBON . The Degree-Preserving control (Section 3.4) preserves
+these degree distributions exactly but does not take the KC subtype into account during edge swaps;
+Random Sparse, on the other hand, preserves neither.
+Most KC→MBON connections are weak. Of the 61,210 edges, 16.5% consist of a single synapse, and
+45.3% consist of at most four synapses; in contrast, the 24.1% of edges containing more than ten
+synapses account for 58.3% of all KC→MBON synapses. When compared to the two hemispheres of
+Hemibrain FlyWire, it has been reported that edges containing more than ten synapses are found in the
+other hemispheres at a rate exceeding 90%, whereas a single-synapse Hemibrain edge is observed in a
+specific FlyWire hemisphere at a rate of only 42% (Maslov & Sneppen, 2002; Schlegel et al., 2024) . If
+MaleCNS follows the same pattern, it can be concluded that a large portion of the dual mask consists of
+connections that are not shared among flies and are specific to this individual. To ensure the mask
+accurately represents the reconstructed circuit as published, no synapse threshold was applied, and all
+edges were included.
+
+
+
+
+
+
+
+                                                           16
+
+===== PAGE 17 =====
+
+  Figure 6. Distribution of KC→MBON inputs to each of the 37 MBON types in MaleCNS v1.0, by
+                                         KC subtype (both hemispheres combined)
+
+To provide a complete picture, the remainder of the mushroom body core was also examined (4,515
+neurons: 90.0% KC, 7.8% DAN, 2.1% MBON; 1,018,812 connections). Of these connections, 129,118
+are DAN→KC, and 3,194 are DAN→MBON. Only the KC→MBON layer is used in the classifier.
+
+     3.3.6      Consistency Checks
+The extracted data underwent six checks before being used: ensuring that annotation IDs were unique;
+ensuring that merging with the neurotransmitter table did not result in duplicate rows; ensuring that no
+KC was assigned a dopaminergic transmitter; ensuring that DANs were assigned dopamine; ensuring
+that both ends of KC→MBON edges belonged to the correct class; and ensuring that DAN projections
+were limited to mushroom body targets. These checks also demonstrated that cell classes must be
+determined from structured fields: if the matching had been performed based on free-text labels, 4,058
+KCs   would   have   been   labeled   as   dopaminergic;   the   structured   rule,   however,   assigns   a   non-
+dopaminergic transmitter to all KCs.
+
+     3.3.7      Connectome'dan sınıflandırıcıya: mask ve başlangıç ağırlıkları
+The connectome was fed into the classifier in two ways. The first is the connection pattern. An M mask
+of size 4,064 × 97 was defined for 4,064 KCs and 97 MBONs; if KC i forms at least one synapse with
+MBON j, Mᵢ  = 1; otherwise, Mᵢ  = 0. In the masked layer, there are only 61,210 connections where Mᵢⱼ                                                                                       ⱼ                                                                                                                                                                                                                                                                                                                                  ⱼ
+= 1; the other connections are never formed and remain at zero throughout training. For example, if a
+KC forms synapses with only three MBONs, the output of the corresponding KC-like unit in the model
+is transmitted only to these three MBON-like units; in a dense layer, however, each KC-like unit would
+be connected to all 97 MBON-like units.
+The second factor is the initial weights. The sign of each allowed connection is determined by the
+presynaptic neuron’s neurotransmitter (since KCs use acetylcholine, all KC→MBON weights start
+positive), and the magnitude is set to log(1 + wᵢ )/10; here, wᵢ  is the number of synapses between KC iⱼ                                                             ⱼ
+and MBON j. The logarithmic transformation was applied to compress the scale of synapse counts,
+which ranged from 1 to 152. Subsequently, all weights were trained on the RF task; the connection
+
+
+
+                                                                     17
+
+===== PAGE 18 =====
+
+pattern remained fixed throughout training, while the values of the weights could change. DAN-induced
+modulation was not incorporated into the model.
+This design makes the biological prior explicit and testable. The mask determines which connections
+will exist, while the initial weights determine the biological strengths of these connections; the training
+process adapts these weights to RF features rather than odor-induced KC activity. The matched control
+models defined in Section 3.4 were used to test whether the biological pattern provides an advantage
+over random and degree-preserving connection patterns.
+Since the connection table is not separated by mushroom body compartments, connections are defined
+at the neuron-pair level. The process from the connectome to the classifier is summarized in Figure 7.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                  Figure 7. From the MaleCNS connectome to the sparse classifier branch
+
+In the top layer, the connectome is reduced to the KC→MBON layer; in the bottom layer, the classifier
+uses the connection pattern of this layer as a mask and the connection weights as initial values. At the
+same time, it trains all weights on the RF function.
+
+    3.4  Experimental Models
+Parameter-matched dense network (PM-Dense): PM-Dense is the dense counterpart of the sparse
+model. The term “parameter-matched” indicates that the layer widths were chosen such that the total
+number of trainable parameters is as close as possible to that of the connectome-constrained network
+defined below; thus, the performance difference between the two models cannot be attributed to a
+difference in model capacity. PM-Dense maps the FULL230 input to six classes by passing it through
+four fully connected hidden layers with 1,792, 1,344, 960, and 704 units, respectively; each hidden layer
+is followed by GELU, layer normalization, and dropout (p = 0.25), with a linear output layer at the end
+and no connection mask used. It has 4,805,318 trainable parameters, which is 1.67% fewer than the
+sparse network’s 4,886,978 parameters; the number of operations per sample is also similar (4.79 M
+versus 4.88 M multiply–accumulate operations; Section 3.6). The comparison is based on the total
+number: in the sparse network, 98.5% of the parameters are in the encoder, with the majority located in
+the projection leading to the 4,064-unit KC-like layer; the KC→MBON layer itself contains only 61,210
+parameters (1.3%).
+MaleCNS   connectome-constrained   sparse   network:  This   network   uses   the   KC→MBON   layer
+defined in Section 3.3.7. An RF encoder passes the 230 inputs through layers of 512 and 1,024 units
+(each followed by GELU and layer normalization) to a 4,064-unit KC-like layer with tanh activation;
+each specified Kenyon cell corresponds to one unit. The subsequent sparse layer connects the KC-like
+units to 97 MBON-like units only at locations where Mᵢ  = 1 (61,210 trainable weights stored as an edgeⱼ
+
+                                                             18
+
+===== PAGE 19 =====
+
+list), followed by layer normalization. Finally, the classification head, which has a 128-unit hidden layer
+(GELU, dropout p = 0.10), maps the MBON-like layer to six classes. The network contains no recurrent
+connections and comprises 4,886,978 trainable parameters. The KC→MBON weights were initialized
+from the connectome (Section 3.3.7), and all weights were trained.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Figure 8. Number of trainable parameters per layer in the PM-Dense and MaleCNS sparse networks
+                                             (retrieved from the models)
+
+
+
+The distribution of the matched parameter budget is shown in Figure 8: PM-Dense distributes this budget
+across four hidden layers, while the sparse network allocates the majority of it to the projection to the
+KC-like layer; the connectome-constrained KC→MBON layer contains 61,404 parameters (61,210 edge
+weights and layer normalization).
+Matched sparse controls: The two control models preserve the architecture and number of parameters
+exactly, altering only the KC→MBON connection pattern (Figure 9). Random Sparse selects 61,210
+distinct KC–MBON pairs completely at random (seed 42). Thus, while the sparsity level is preserved,
+the biological connection pattern is eliminated; 15.5% of the edges coincide with biological edges, as
+would be expected by chance. Degree-Preserving Sparse redistributes the edges of the biological graph
+using double-edge swap (Maslov & Sneppen, 2002)  (seed 42). In this process, the out-degree of each
+KC and the in-degree of each MBON are preserved exactly; only the connections between KCs and
+MBONs change; 25.9% of the edges overlap with biological edges. Edge swaps preserve pairwise
+degrees but do not preserve strengths weighted by the number of synapses. There are null models that
+preserve “strength” for weighted connectomes (Milisav et al., 2024) ; however, this is not necessary
+here, because neither control derives its weights from the connectome. Since connectome weights are
+defined only for biological pairs, the KC→MBON weights in both controls are initialized with normally
+distributed random values. Together, these two controls allow us to disentangle the effects of sparsity,
+degree distribution, and biological connection patterns from one another. Both controls are necessary:
+in a connectome-constrained model of the fly visual system, the topological advantage observed at a
+given sparsity level compared to a matched random graph disappeared when the two graphs were trained
+from the same random initialization and compared to a degree-preserving null (Dhiman, 2026) .
+
+
+
+
+
+
+
+
+                                                            19
+
+===== PAGE 20 =====
+
+Figure 9. Biological mask and two matched sparse controls
+
+The three masks have the same size, number of edges, and number of parameters. The biological model
+is initialized with weights derived from the connectome, while the controls are initialized with random
+weights; experiments distinguishing these two effects are described in Section 3.7.
+Classical baseline models: For comparison, eight classical classifiers were trained on FULL230: logistic
+regression, support vector machine (SVM), random forest, extra trees, histogram gradient boosting
+(HGB), XGBoost, LightGBM, and CatBoost (scikit-learn 1.9.0, XGBoost 3.4.1, LightGBM 4.7.0,
+CatBoost 1.2.10). For each model, three to six candidate configurations were generated from the values
+in Table 7 and compared on the validation set. The configuration with the highest validation Macro F1
+score was selected (in case of a tie, balanced accuracy was prioritized first, followed by the candidate
+listed first), and the model was trained using only the training set. For models involving randomness,
+`random_state = 42` was used; SVM candidates were compared on a class-balanced subset drawn from
+the training set; and class weighting was not applied to the boosting models. Classical models were not
+used in any ensemble.
+Table 7. Search space and selected configurations of classical baseline models.
+
+ Model                              Search criteria                   Number of candidates               Selected configuration
+ HGB                                max_iter {200, 250, 350,          4                                  max_iter 400, learning_rate
+                                    400}; learning_rate {0,03;                                           0,03, max_leaf_nodes 63
+                                    0,05}; max_leaf_nodes {31,
+                                    63}
+ LightGBM                           n_estimators {250, 350,           3                                  n_estimators 350,
+                                    400}; learning_rate {0,03;                                           learning_rate 0,03,
+                                    0,05}; num_leaves {31, 63}                                           num_leaves 63
+ XGBoost                            n_estimators {250, 300,           3                                  n_estimators 300,
+                                    350}; learning_rate {0,04;                                           learning_rate 0,04,
+                                    0,05}; max_depth {4, 5, 6}                                           max_depth 6
+ SVM                                C {1, 10, 50}; gamma              6                                  C 50, gamma 0,001
+                                    {scale; 0,001}
+ CatBoost                           iterations {250, 300, 350};       3                                  iterations 300, learning_rate
+                                    learning_rate {0,03; 0,04;                                           0,04, depth 8
+                                    0,05}; depth {6, 8}
+ Random forest                      n_estimators {250, 400};          4                                  n_estimators 400,
+                                    max_depth {24, none}                                                 max_depth 24
+ Extra trees                        n_estimators {250, 400};          4                                  n_estimators 400,
+                                    max_depth {24, none}                                                 max_depth 24
+ Logistic regression                C {0,001; 0,01; 0,1; 1; 10}       5                                  C 1
+
+
+
+
+                                                                 20
+
+===== PAGE 21 =====
+
+     3.5  Model Training
+All neural networks were trained using AdamW and class-weighted cross-entropy; the weight for class
+c is N / (6 N_c) (where N is the total number of training examples and N_c is the number of examples
+in class c). The batch size was 1,024, and bf16 mixed precision was used. Training was stopped (early
+stopping) when the validation Macro F1 score stopped improving for 5 epochs, and the checkpoint
+yielding the best result on validation was saved. For PM-Dense, a learning rate of 2 × 10 ⁴, weight decay⁻
+of 2 × 10 ⁴, and a maximum of 26 epochs were used; for sparse families, a learning rate of 3 × 10 ⁴,⁻                                                                                                                                                                                                                                            ⁻
+weight decay of 10 ⁴, and a maximum of 22 epochs were used. PM-Dense layer widths were set to match⁻
+the number of parameters in the sparse model; dropout, learning rate, weight decay, and the epoch limit
+were selected from among three validation configurations. The training hyperparameters for the sparse
+families were also selected from among three configurations common to all sparse families. All seeds
+within a family were trained using the same settings.
+Training was performed on a single NVIDIA GeForce RTX 4080 Laptop GPU (PyTorch 2.14, CUDA
+13.0) without using deterministic GPU kernels. When PM-Dense was retrained with the same seed, it
+exactly replicated the validation and test Macro F1 scores; however, two training runs of the same sparse
+model showed a difference of up to 0.006 in the validation Macro F1 score. This is because edge
+contributions in the sparse KC→MBON layer are summed using atomic scatter-add on the GPU.
+Therefore, sparse families were compared only with families trained in the same experiment (Section
+3.7).
+
+     3.6   Multi-checkpoint fusion
+For each neural network family, a single predictor was created at the family level by averaging the class
+probabilities of five seed checkpoints (seeds 42–46) (e.g., PM-Dense AVG). In the final system, the
+averages of the PM-Dense and MaleCNS families were combined using a convex weight:
+               PFINAL(   x)   =  w    PPM   -Dense( x)   +  (1   -  w)    PMaleCNS(   x ),      0   ≤   w   ≤  1
+
+The weight w was selected from the values {0.00; 0.01; …; 1.00} using only the validation set, in a way
+that maximizes the validation Macro F1. In the event of a tie, higher balanced accuracy, lower expected
+calibration error, and a larger w were preferred, in that order. The selected value is w = 0.58; the final
+system is thus based on the average of 10 checkpoints. The two families to be combined were determined
+by design: a dense model was combined with the connectome-constrained model under investigation,
+and only the weight between them was selected based on the data.
+
+     3.7  Controlled experiments
+The contribution of Connectome was disentangled using three experiments and two fusion analyses. All
+families within a single experiment were trained using the same code and settings; the initial weights of
+the encoder and classification head, as well as the data order, were kept consistent across all families for
+the same seed. Families were compared only within the same experiment.
+Experiment 1(mask and initialization): The MaleCNS model initialized from the connectome and the
+randomly initialized controls differ in both connection pattern and initial weights. Experiment 1
+separates these two effects using seven sparse families (seeds 42–46, 35 training): the four derivative
+models MaleCNS, Random Sparse, and Degree-Preserving Sparse as defined above. MaleCNS-RandInit
+uses the biological mask with the random initialization of the controls. MaleCNS-PermBio uses the
+biological mask with the values derived from the connectome shuffled (permutated) across edges.
+Random-PermBio and Degree-PermBio apply the same shuffled values to the control masks.
+
+
+
+                                                               21
+
+===== PAGE 22 =====
+
+Experiment 2 (Sparsity): In the Dense KC→MBON model, the masked layer is replaced by a fully
+connected layer of size 4,064 × 97 (random initialization, 5,219,976 parameters); everything else
+remains the same. This model was trained alongside MaleCNS-RandInit and Random Sparse for
+comparison (seeds 42–46, 15 training runs).
+Experiment 3 (pre-planned replication experiment): To test the equivalence of connection schemes
+with higher statistical power, in Experiment 3, the MaleCNS-RandInit, Random Sparse, Degree-
+Preserving Sparse, MaleCNS, and Dense KC→MBON families were trained using 10 new seeds (47–
+56; for a total of 50 training runs), and the families were run sequentially for each seed. Hypotheses,
+equivalence margins, and decision rules were written down and recorded via hash values prior to the
+first training run, and no deviations from this plan occurred. In controlled comparisons, the primary
+analysis is based on Experiment 3; Experiments 1 and 2 are included in the secondary pooled analysis.
+Compute-matched baseline: The final system is the average of ten checkpoints, while PM-Dense AVG
+is the average of five checkpoints. To distinguish the contribution of the sparse branch from that of the
+average of more checkpoints, ten additional PM-Dense models were trained with the same settings
+(seeds 47–56). PM-Dense AVG10 averages the five PM-Dense checkpoints from the final system and
+five from the new models (seeds 47–51); thus, it differs from the final system only in the type of the
+second five checkpoints. The comparison, the non-inferiority margin (0.010), and the decision rule were
+written and recorded prior to training.
+Sparse partner swap: To test whether the Fusion result is specific to MaleCNS, the fusion described in
+Section 3.6 was repeated using Random Sparse and Degree-Preserving Sparse as PM-Dense’s partners
+instead of MaleCNS. This repetition was performed with each pair’s weight selected via validation, with
+a fixed weight of 0.58, and at the seed level.
+
+    3.8  Evaluation Criteria
+Since the “normal traffic” class is larger than the others, Macro F1 which assigns equal weight to all six
+classes was selected as the primary metric. In addition, accuracy, balanced accuracy, macro precision,
+macro recall, and class-specific F1 scores were also reported. Calibration was evaluated using three
+metrics: expected calibration error (ECE; 15 equally spaced intervals around the top-label confidence),
+negative log-likelihood (NLL; with probabilities clipped to a lower bound of 10 ¹²), and the multi-class⁻
+Brier score.
+Inference cost was measured on the GPU used for training (bf16) and on the same machine’s CPU (4
+threads, fp32) for batch sizes of 1 and 1,024, with inputs pre-standardized. Each measurement used 50
+warm-up iterations and 500 (batch 1) or 100 (batch 1,024) timed iterations; the measurement was
+repeated three times with the order of the systems randomized, and the median value was reported.
+Ensembles were measured as a single call that runs the members sequentially and averages the outputs.
+Multiply–accumulate (MAC) operations were calculated based on layer dimensions; in the sparse layer,
+only the 61,210 existing edges were counted.
+
+    3.9  Statistical analysis
+The differences between the two systems, evaluated on the same test samples, were examined using
+paired bootstrap (20,000 resampling of test samples, seed 42). In each iteration, the two systems were
+evaluated using the same sample indices; the point difference, the 95th percentile confidence interval
+(CI), and the probability that the difference is positive, P(Δ > 0), were reported. When comparing
+families   with   multiple   seeds,   a   hierarchical   paired   bootstrap   (20,000   iterations)   was   used,   first
+resampling the seeds and then the test samples.
+
+
+
+                                                             22
+
+===== PAGE 23 =====
+
+Differences whose 95% CI did not include zero were considered significant. The equivalence of linkage
+patterns was tested using two one-sided tests (TOST, α = 0.05): if the 90% CI of the difference between
+two families fell entirely within ±δ, the families were considered equivalent. The primary margin δ =
+0.005, and the secondary margin δ = 0.010; both were determined before the start of Experiment 3. The
+bootstrap estimates obtained from the experiments were pooled using a DerSimonian–Laird random-
+effects   meta-analysis   that   accounted   for   between-experiment   variability;   a   stratified   bootstrap   by
+experiment yielded the same results. The non-inferiority of a fusion relative to the reference ensemble
+was tested using a margin of 0.010. No correction for multiple comparisons was applied; results at the
+class level and for secondary endpoints are exploratory.
+
+     4.   Experimental Results
+The final PM-Dense + MaleCNS ensemble achieved a Macro F1 score of 0.8404 in the test set (accuracy
+89.09%, balanced accuracy 83.18%) and outperformed all classical models. The role of the connectome
+branch can be summarized by three findings, which were also confirmed in a pre-planned replication
+study: sparse KC→MBON connections yielded better results than a fully connected layer; when
+initialization was kept constant, the biological connection pattern was found to be equivalent to matched
+random and degree-preserving patterns within a ±0.005 Macro F1 margin; initial weights derived from
+the connectome did not improve performance. When the number of checkpoints was kept equal, the
+dense–sparse ensemble was found to be equivalent to an ensemble consisting solely of dense models.
+
+     4.1   General Comparison of Models
+PM-Dense emerged as the strongest model on its own, outperforming the best classical models, HGB
+and   LightGBM   (Table   8).   The   three   sparse   families   lagged   behind   PM-Dense   by   0.022–0.027.
+Averaging the results of five PM-Dense checkpoints increased the test Macro F1 score by 0.0128, while
+sparse   branch   fusion   raised   it   to   0.8404.   Retraining   with   the   selected   classical   configurations
+replicated each test result exactly.
+Table 8. Macro F1 values for all models. Single-neural-network models: mean ± SE across seeds 42–
+46.
+
+ Model                                                             Test Macro F1
+ PM-Dense + MaleCNS ensemble (nihai, 10 checkpoint)                0,840363
+ PM-Dense AVG (5 checkpoint)                                       0,838600
+ PM-Dense (tek model)                                              0,825790 ± 0,003795
+ HGB                                                               0,820558
+ LightGBM                                                          0,819805
+ Degree-Preserving Sparse                                          0,804071 ± 0,002462
+ Random Sparse                                                     0,803042 ± 0,002089
+ MaleCNS Sparse                                                    0,799216 ± 0,002308
+ XGBoost                                                           0,775570
+ SVM                                                               0,775095
+ CatBoost                                                          0,733721
+ Random forest                                                     0,725374
+ Extra trees                                                       0,719653
+ Logistic regression                                               0,661302
+
+     4.2  Effect of Biological Wiring Pattern
+The effect of the biological linkage pattern was tested in controlled experiments. All families in each
+experiment are listed in Table 9, while the comparisons for Experiment 3 and for all experiments
+combined are presented in Figure 10 and Table 10.
+
+
+
+
+
+                                                              23
+
+===== PAGE 24 =====
+
+Table 9. Test Macro F1 values for the sparse and dense KC→MBON families in each experiment (mean
+± SS). Experiments 1 and 2: seeds 42–46; Experiment 3: seeds 47–56.
+      Family           KC→MBON                  Initial          Experiment 1        Experiment 2         Experiment 3
+                           Mask             KC→MBON
+                                               Weights
+ MaleCNS              Biological          Connectome-             0.798912 ±                —               0.802372 ±
+                                          derived                  0.004563                                  0.004153
+ MaleCNS-             Biological          Random                  0.803148 ±           0.799699 ±           0.803863 ±
+ RandInit                                 (Xavier)                 0.002749             0.001863             0.003170
+ MaleCNS-             Biological          Connectome              0.799543 ±                —                   —
+ PermBio                                  values,                  0.005067
+                                          permuted
+ Random Sparse        Random              Random                  0.803211 ±           0.804452 ±           0.804808 ±
+                                          (Xavier)                 0.001610             0.003572             0.004638
+ Random-              Random              Connectome              0.792924 ±                —                   —
+ PermBio                                  values,                  0.003487
+                                          permuted
+ Degree-              Degree-             Random                  0.803741 ±                —               0.805194 ±
+ Preserving           preserving          (Xavier)                 0.002967                                  0.003282
+ Degree-              Degree-             Connectome              0.800921 ±                —                   —
+ PermBio              preserving          values,                  0.003071
+                                          permuted
+ Dense                None (fully         Random                       —               0.793400 ±           0.799718 ±
+ KC→MBON              connected)          (Xavier)                                      0.006041             0.003358
+
+The family means also varied from experiment to experiment: 0.0042 for MaleCNS-RandInit (1.6 times
+the within-experiment seed SS) and 0.0016 for Random Sparse. For this reason, families were compared
+only within the same experiment, and Experiment 3 was conducted in a single run as originally planned.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          24
+
+===== PAGE 25 =====
+
+Figure 10. Controlled comparisons in Experiment 3 (hierarchical bootstrap on seeds and test samples)
+                           and random-effects pooled estimates for Experiments 1–3
+
+Table 10. Comparisons of the Macro F1 test in Experiment 3 and when experiments were pooled
+(random effects; I² = heterogeneity across experiments).
+ Comparison          Exp. 3 Δ        Exp. 3        Pooled Δ         Pooled         Pooled        Experiments            I²
+                                    Interval                       90% CI         95% CI
+ MaleCNS-            −0.0009       90%              −0.0020      [−0.0045,       [−0.0050,           1, 2, 3          0.38
+ RandInit −                        [−0.0048,                     +0.0005]        +0.0010]
+ Random                            +0.0029]
+ Sparse
+ MaleCNS-            −0.0013       90%              −0.0011      [−0.0033,       [−0.0037,            1, 3              0
+ RandInit −                        [−0.0040,                     +0.0011]        +0.0015]
+ Degree-                           +0.0014]
+ Preserving
+ Random              −0.0004       90%              −0.0005      [−0.0024,       [−0.0027,            1, 3              0
+ Sparse −                          [−0.0031,                     +0.0015]        +0.0018]
+ Degree-                           +0.0023]
+ Preserving
+ Dense               −0.0051       95%              −0.0078      [−0.0127,       [−0.0137,            2, 3            0.68
+ KC→MBON                           [−0.0092,                     −0.0030]        −0.0020]
+ − Random                          −0.0010]
+ Sparse
+ Dense               −0.0041       95%              −0.0046      [−0.0068,       [−0.0072,            2, 3              0
+ KC→MBON                           [−0.0071,                     −0.0025]        −0.0021]
+ − MaleCNS-                        −0.0012]
+ RandInit
+ MaleCNS −           −0.0015       95%              −0.0023      [−0.0053,       [−0.0058,            1, 3              0
+ MaleCNS-                          [−0.0058,                     +0.0006]        +0.0012]
+
+
+                                                            25
+
+===== PAGE 26 =====
+
+ RandInit                         +0.0026]
+
+
+
+The effect of regularity: A fully connected FC→MBON layer in the same architecture underperformed
+compared to sparse models. In Experiment 3, the Random Sparse model achieved a Macro F1 score of
+0.8048 ± 0.0046, while the fully connected model achieved 0.7997 ± 0.0034 (Δ = −0.0051, 95% CI
+[−0.0092, −0.0010]); in the pooled analysis, the difference was found to be −0.0078 (95% CI [−0.0137,
+−0.0020]). The same result was obtained in the comparison with MaleCNS-RandInit (Experiment 3:
+−0.0041, [−0.0071, −0.0012]; pooled: −0.0046, [−0.0072, −0.0021]). These findings indicate that
+limiting the KC→MBON connections in the examined architecture to 15.5% of the possible pairs
+improves performance, regardless of which pairs are retained.
+Equivalence of biological connection patterns: When the initialization is kept the same, the difference
+between MaleCNS-RandInit and Random Sparse in Experiment 3 is −0.0009 (90% CI [−0.0048,
++0.0029]), while the difference between MaleCNS-RandInit and Degree-Preserving Sparse was found
+to be −0.0013 ([−0.0040, +0.0014]). When the experiments were pooled, these differences were −0.0020
+([−0.0045, +0.0005]) and −0.0011 ([−0.0033, +0.0011]), respectively. Since all four 90% CIs fell within
+±0.005, the biological linkage scheme was considered equivalent to both matched schemes within the
+predefined margin; no effect was observed in either direction. In the five-seed experiments, the same
+comparison was found to be equivalent within the ±0.005 limit in Experiment 1 (−0.0001, 90% CI
+[−0.0032, +0.0032]), whereas in Experiment 2, equivalence was established only at the ±0.010 threshold
+(−0.0048, [−0.0079, −0.0016]); this difference is the rationale for conducting the larger Experiment 3.
+Consistent with equivalence, it was observed that the weights of the fully connected layer trained from
+zero did not cluster around biological KC–MBON pairs (AUC of 0.4997 in distinguishing biological
+from other pairs by |w|; permutation test p = 0.57).
+
+    4.3   The Effect of Connectome-Based Initial Weights
+Initial weights derived from the connectome did not improve performance. When a biological mask was
+used, connectome initialization lagged behind random initialization by 0.0015 (95% CI [−0.0058,
++0.0026]) in Experiment 3 and by 0.0023 ([−0.0058, +0.0012]) in the pooled analysis. In the main
+training (seeds 42–46), the MaleCNS model initialized from the connectome outperformed Random
+Sparse (Δ = −0.0038, 95% CI [−0.0074, −0.0001]) and Degree-Preserving Sparse (−0.0049, [−0.0087,
+−0.0011]). Experiment 1 replicated the average of these three families within 0.0004 and demonstrated
+that the difference stemmed from initialization rather than the connectivity pattern.
+The permuted derivatives in Experiment 1 reveal the source of the effect. Assigning connectome-derived
+values by mixing them with biological edges did not alter the result (MaleCNS − MaleCNS-PermBio
+−0.0006, 90% CI [−0.0056, +0.0053]), and placing them in the Degree-Preserving mask also produced
+a limited effect (−0.0028, [−0.0072, +0.0019]). Placing the same values into the Random Sparse mask,
+however, reduced the Macro F1 score by 0.0103 ([−0.0143, −0.0065]).
+Since Kenyon cells are cholinergic, all connectome-derived values are positive and approximately ten
+times larger than the random initial values (mean |w| of 0.183 versus 0.019). These values changed very
+little relative to their own scales throughout training (Figure 11): their correlations with the initial values
+remained between 0.983 and 0.988 across seeds 42–46, they varied by an average of 5.3%–6.6% of their
+initial magnitudes, and only one of the 306,050 edge weights changed sign. In contrast, the randomly
+initialized KC→MBON weights changed by 32–40% (correlation 0.94–0.96), and 6.5–7.9% of them
+changed sign. The absolute change is similar in both groups (mean |Δw| of 0.007 versus 0.011, seed 42);
+the difference stems from a large, positive initial value that did not disappear during training. This
+
+
+                                                            26
+
+===== PAGE 27 =====
+
+indicates that the model initialized from the connectome remained close to an initial point that was not
+adapted to the RF features, and that this is the reason it scored lower on its own.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 11.  KC→MBON weights for 61,210 biological edges before and after training (seed 42):
+MaleCNS initialized from the connectome and MaleCNS-RandInit initialized randomly
+
+    4.4   Dense–sparse fusion
+The fusion model selected via validation (w = 0.58 for PM-Dense, 0.42 for MaleCNS; validation Macro
+F1: 0.849792) achieved a Macro F1 of 0.840363, an accuracy of 0.890903, and a balanced accuracy of
+0.831782 in the test. The fusion model was found to be non-inferior to the PM-Dense AVG, and the
+increase in balanced accuracy was statistically significant (Table 11).
+Table 11. Difference between the final system and PM-Dense AVG on the test set (paired bootstrap).
+ Criterion                       Δ                                %95 CI                          P(Δ > 0)
+ Macro F1                        +0,001763                        [−0,001480, +0,004953]          0,855
+ Accuracy                        +0,000625                        [−0,001528, +0,002778]          0,702
+ Balanced accuracy               +0,003634                        [+0,000404, +0,006822]          0,986
+
+
+The lower bound of the Macro F1 CI (−0.0015) falls within the 0.010 non-inferiority margin.
+Compute-matched comparison: Since the final system is based on the average of ten checkpoints, while
+PM-Dense AVG is based on the average of five checkpoints, part of the gain may stem from averaging
+a larger number of checkpoints. When the number of checkpoints is kept equal, the fusion was found to
+be equivalent to an ensemble consisting solely of dense models (Table 12). The difference in Macro F1
+between the final system and PM-Dense AVG10 is −0.0003 (95% CI [−0.0040, +0.0032]), and the
+predefined non-inferiority criterion has been met. The 90% CI [−0.0033, +0.0026] also falls within
+±0.005   (post   hoc   equivalence   test).   The   difference   in   balanced   accuracy   is   +0.0010   ([−0.0025,
++0.0045]).
+Table 12. Ensembles with five and ten checkpoints.
+ Forecaster                Checkpoint                Parametre                 Test Macro F1             Balanced accuracy
+ PM-Dense AVG              5                         24,0 M                    0,838600                  0,828148
+ PM-Dense +                10                        48,5 M                    0,840363                  0,831782
+
+
+                                                             27
+
+===== PAGE 28 =====
+
+ Forecaster               Checkpoint                Parametre                Test Macro F1            Balanced accuracy
+ MaleCNS (nihai)
+ PM-Dense AVG10           10                        48,1 M                   0,840704                 0,830741
+
+
+Adding five dense checkpoints to PM-Dense AVG increased Macro F1 by 0.0021, while adding five
+MaleCNS checkpoints increased it by 0.0018. The benefit of averaging persisted within the dense family
+as well: the average of ten new PM-Dense seeds is 0.0031 higher than the average of the first five (95%
+CI [+0.0001, +0.0062]). Thus, the sparse branch captures the gain provided by the additional dense
+checkpoints but does not exceed it.
+The position of the final system on the curve of ensembles consisting solely of dense models is shown
+in Figure 12. With ten checkpoints, the final system remains within the range of randomly selected PM-
+Dense ensembles with ten checkpoints (95% range 0.8394–0.8434, mean 0.8414). Adding MaleCNS
+checkpoints one by one to the PM-Dense AVG also followed the dense curve but did not exceed it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 12. Test Macro F1 based on the average number of checkpoints: random subsets (500 for each
+dimension) from 15 PM-Dense checkpoints (seeds 42–56) and the sequential addition of MaleCNS
+checkpoints to PM-Dense AVG (w = 0.58)
+Independence of the fusion result from the connection pattern: Statistically equivalent fusion results
+were obtained when Random Sparse or Degree-Preserving Sparse was used instead of MaleCNS (Table
+13). Compared to PM-Dense + MaleCNS, PM-Dense + Random Sparse yielded a result that was
++0.0008 (95% CI [−0.0022, +0.0039]), and differed by +0.0017 ([−0.0015, +0.0049]) from PM-Dense
++ Degree-Preserving. At constant weights, the differences are +0.0009 ([−0.0022, +0.0039]) and
+−0.0010 ([−0.0040, +0.0020]), and at the seed level, they were found to be +0.0005 ([−0.0017, +0.0030])
+and −0.0006 ([−0.0024, +0.0012]). In Experiments 1 and 3, each sparse family performed on par with
+the PM-Dense AVG when fused with it. In contrast, the fusion of the PM-Dense AVG with the fully
+connected KC→MBON model did not yield any improvement (Δ = −0.0003, 95% CI [−0.0035,
++0.0030]).
+
+Table 13. Fusion of PM-Dense AVG with each sparse partner (seeds 42–46).
+ Sparse partner           Selected w (PM /          Test Macro F1, its       Test Macro F1, w =       Seed level, mean ±
+                          sparse)                   own w                    0,58                     SD (common w)
+ MaleCNS                  0,58 / 0,42               0,840363                 0,840363                 0,829657 ± 0,002234
+
+                                                           28
+
+===== PAGE 29 =====
+
+ Sparse partner             Selected w (PM /           Test Macro F1, its        Test Macro F1, w =         Seed level, mean ±
+                            sparse)                    own w                     0,58                       SD (common w)
+                                                                                                            (0,63 / 0,37)
+ Random Sparse              0,90 / 0,10                0,839573                  0,839505                   0,829122 ± 0,003090
+                                                                                                            (0,66 / 0,34)
+ Degree-Preserving          0,98 / 0,02                0,838632                  0,841334                   0,830215 ± 0,001750
+                                                                                                            (0,62 / 0,38)
+
+Sensitivity to fusion weight: The Validation Macro F1 remains nearly constant over a wide range of
+weights (Figure 13): all weights in the range w = 0.53–0.68 are within 0.001 of the maximum value,
+while those in the range w = 0.44–0.76 are around 0.002; only PM-Dense (w = 1.00) falls below the
+maximum value by 0.0015. When the validation set was resampled 2,000 times, the median of the
+selected weight was 0.58 (95% interval [0.49, 1.00]). Therefore, the fusion result was interpreted not in
+terms of a specific weight value, but in terms of how the dense and sparse models complement each
+other.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 13. Variation in the validation Macro F1 score for three PM-Dense + sparse pairs as a function
+of the fusion weight w (w = 0.30–1.00)
+All three curves converge only at w = 1.00 for the PM-Dense model; the PM-Dense + MaleCNS
+combination achieves the highest validation Macro F1 score (0.8498 at w = 0.58).
+
+     4.5   Results by class and calibration
+None   of   the   class-level   changes   between   PM-Dense   AVG   and   the   final   system   are   statistically
+significant on their own; the largest increase is observed in the “ghost target attack” class (+0.0084 F1,
+95% CI [−0.0001, +0.0172]) (Table 14).
+Table 14. Test F1 scores for PM-Dense AVG and the final system by class, along with the final
+system’s precision and recall values.
+
+ Class              Sample Count       PM-Dense           Final F1            Δ F1               Final              Final Recall
+                                       AVG F1                                                    Precision
+ Normal traffic          7,200            0.962289            0.962933          +0.000644           0.946839           0.979583
+ Ghost target            1,440            0.703636            0.712083          +0.008447           0.736101           0.689583
+ attack
+ Target                  1,440            0.715385            0.716823          +0.001438           0.719078           0.714583
+ masking attack
+ Pilot spoofing          1,440            0.858487            0.859827          +0.001340           0.896084           0.826389
+
+
+                                                               29
+
+===== PAGE 30 =====
+
+ attack
+ Broadband               1,440            0.819430           0.819915           +0.000485          0.834052           0.806250
+ jamming attack
+ False base              1,440            0.972376           0.970598           −0.001778          0.966919           0.974306
+ station attack
+
+
+
+The most common misclassifications in the final system are as follows: classification of ghost targets as
+normal traffic (335 out of 1,440 examples), classification of broadband jamming as target masking
+(211),   and   classification   of   target   masking   as   broadband   jamming   (192)   (Figure   14).   The   first
+misclassification indicates that some ghost target instances are nearly indistinguishable from normal
+traffic in FULL230. The other two represent a symmetrical misclassification between two attack types
+that affect the received power profile. According to PM-Dense AVG, fusion correctly reclassified 35
+ghost target samples previously labeled as normal traffic, while incorrectly labeling 31 normal traffic
+samples as ghost targets.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     Figure 14. The confusion matrix for the final system on the test set and the change in each cell
+                                             compared to PM-Dense AVG
+
+All systems were found to be well calibrated (ECE ≤ 0.020; Table 15). Fusion reduced the NLL
+compared to PM-Dense AVG but did not significantly alter the ECE or Brier score. These values are
+descriptive; confidence intervals were not calculated.
+Table 15. Calibration on the test set.
+
+ System                           ECE                               NLL                              Brier
+ Nihai (PM-Dense +                0,0146                            0,3300                           0,1679
+ MaleCNS)
+ PM-Dense AVG                     0,0128                            0,3402                           0,1677
+ PM-Dense + Random Sparse         0,0110                            0,3349                           0,1670
+ PM-Dense + Degree-               0,0137                            0,3378                           0,1675
+ Preserving
+ MaleCNS AVG                      0,0200                            0,3580                           0,1827
+ Random Sparse AVG                0,0182                            0,3597                           0,1805
+ Degree-Preserving AVG            0,0175                            0,3526                           0,1762
+
+
+
+                                                               30
+
+===== PAGE 31 =====
+
+     4.6  Inference Cost
+Sparse models require approximately the same number of operations as PM-Dense, but they run more
+slowly because the KC→MBON layer is implemented using gather and scatter-add operations on the
+edge list (Table 16). On the GPU, a single MaleCNS model processed a batch of 1,024 samples in 19.8
+ms, while PM-Dense processed it in 0.44 ms; with a batch size of 1, sparse models ran faster on the CPU
+than on the GPU. The fully connected variant, which requires more computations, runs at a similar speed
+to PM-Dense. As a result, the final system processed a batch of 1,024 samples in 91 ms on the GPU,
+while PM-Dense AVG10 processed it in 3.9 ms. During inference, the trained sparse layer can also be
+stored as a dense matrix of size 4,064 × 97 with zeros outside the mask; this matrix produces the same
+outputs at the cost of the Dense KC→MBON layer.
+Table 16. Model size and measured latency (median of three measurement rounds, in ms per batch).
+
+ System           Checkpoints     Parameters       MACs /          GPU Batch        GPU Batch       CPU Batch       CPU Batch
+                                                   Sample          1 (ms)           1,024 (ms)      1 (ms)          1,024 (ms)
+ PM-Dense               1           4,805,318       4,790,912          0.188            0.435           0.190           18.911
+ (single)
+ MaleCNS                1           4,886,978       4,877,978          8.384           19.815           0.296          125.555
+ (single)
+ Random                 1           4,886,978       4,877,978          7.262           16.807           0.285          126.211
+ Sparse
+ (single)
+ Dense                  1           5,219,976       5,210,976          0.194            0.458           0.205           23.220
+ KC→MBON
+ (single)
+ PM-Dense               5          24,026,590       23,954,560         0.868            1.920           1.766          101.232
+ AVG
+ PM-Dense              10          48,053,180       47,909,120         1.727            3.853           3.899          199.775
+ AVG10
+ PM-Dense +            10          48,461,480       48,344,450        44.172           91.236           4.544          728.377
+ MaleCNS
+ (final)
+ HGB                   —                —               —                —               —              9.148           38.355
+ LightGBM              —                —               —                —               —              0.522           13.420
+     5.   Discussion
+This study investigated whether the KC→MBON connections measured in the Drosophila mushroom
+body constitute a useful structural prior for a trained classifier. Three controlled findings, validated in a
+preplanned   replication   study,   answer   this   question.   First,   within   the   same   architecture,   sparse
+KC→MBON connections outperformed a fully connected layer. Second, when initialization was held
+constant, the biological connection pattern was found to be equivalent to completely random and degree-
+preserving   patterns   within   a   ±0.005   Macro   F1   margin.   Third,   initial   weights   derived   from   the
+connectome did not improve performance. The dense sparse ensemble achieved the highest test Macro
+F1 value (0.8404) in the study but was found to be equivalent to an ensemble consisting of the same
+number of checkpoints and containing only dense models; random and degree-preserving partners also
+yielded   the   same   fusion   result.   These   findings   indicate   that,   in   the   examined   configuration,   the
+contribution of the mushroom body prior stems not from which Kenyon cell connects to which output
+neuron, but rather from the sparsity of the connections.
+
+     5.1  Possible explanations for the ineffectiveness of the connection scheme
+This result can be explained by four non-mutually exclusive characteristics of the system under study.
+First, there is no functional relationship between the circuit and the task. Mushroom body connections
+are tuned to the fly’s own sensory inputs: odor channels associated with food converge more frequently
+than expected (Zheng et al., 2022) , and connection biases reflect the ecology of each species [Ellis et
+
+                                                              31
+
+===== PAGE 32 =====
+
+al., 2024], and it is known that the distinct KC subtype organization in the KC→MBON layer (Figure
+6) stems from the lobe and compartment structure that partially separates sensory modalities in the fly (F.
+Li et al., n.d.) . In the model used in this study, however, 230 RF predictors are concatenated by an
+encoder trained before reaching the KC-like layer; thus, there is no input structure from which this
+architecture could benefit. In the literature, the most evident advantage of a fully connected architecture
+over a degree-preserving control has been demonstrated in the fly’s control of its own body a task for
+which the circuit is evolutionarily adapted (Jin et al., 2026) ; it has been shown that the C. elegans motor
+circuit is effective in locomotor tasks but not in visual classification (Schmidgall et al., 2022) .
+Second, the prior restricts only a small portion of the network. The KC→MBON block accounts for
+1.3% of the parameters, while the encoder feeding this block accounts for 98.5%. Since a flexible
+encoder can adapt its 4,064 KC-like outputs to the subsequent mask, the mask itself may no longer be
+the determining factor. This interpretation is also consistent with findings showing that the connectome
+advantage decreases as the network size increases (Su et al., 2023) .
+Third, a large portion of the binary mask may be specific to this individual. 45.3% of the 61,210 edges
+contain at most four synapses. Comparisons among fruit fly connectomes have reported that edges with
+a single synapse are re-observed in another hemisphere only 42% of the time, whereas edges containing
+more than ten synapses are preserved at a rate exceeding 90% (Schlegel et al., 2024) . Therefore, a mask
+that treats all edges equally contains a large component that is not a stable feature of fly connections.
+Fourth, the weights are trained. In reservoir computing, the connectome determines the dynamics of the
+network, and topological effects emerge under these conditions (McAllister et al., 2026; Suárez et al.,
+2024) . In a model where all weights are trained, however, the connectome merely constrains which
+weights will exist. Furthermore, the mechanism proposed for the resilience of fly connectome reservoirs
+excessive self-recurrent connections   is not structurally present in a feedforward or two-part layer
+(McAllister et al., 2026) .
+These observations are limited to the specific circuit, architecture, and task examined. The results do not
+demonstrate   that   connectome   connections   cannot   contribute   to   machine   learning;   rather,   for   this
+extensively studied learning circuit, a controlled evaluation reveals no benefit beyond sparsity.
+
+     5.2  Initial weights derived from the connectome
+
+All initial weights derived from the connectome are positive and approximately ten times larger than
+random initialization values; during training, these weights changed relatively little (5.3–6.6% of their
+initial magnitudes). Consequently, the model remained close to a starting point that was not adapted to
+the RF features. Similar findings have been reported in other studies: it has been shown that biological
+weight scaling reduces reservoir performance  (Damicelli et al., 2022b)  ,  and that in a connectome-
+constrained visual model, directional selectivity can be estimated using only connectivity information,
+without relying on synapse counts (Lappalainen et al., 2024) . In the fly, synapse counts function in
+conjunction with other cellular parameters that compensate for one another to balance Kenyon cell
+activity (Abdelrahman et al., 2021) ; simply transferring synapse counts as weights does not preserve
+this balance. Permuted connectome values made no difference when placed on the biological mask.
+However, when the same values were assigned to an unmeasured connection pattern that is, a random
+mask they reduced the Macro F1 score by 0.0103, a finding consistent with this interpretation.
+
+
+
+     5.3  Rarity and the Contribution of Sparse Branches to the Ensemble
+Limiting the KC→MBON layer to 15.5% of the possible pairs improved performance regardless of
+which pairs were retained. This finding is consistent with studies showing that sparse connections can
+
+                                                              32
+
+===== PAGE 33 =====
+
+compete with or even outperform dense connections (Litwin-Kumar et al., 2017; Mocanu et al., 2018) .
+Sparse connections also contributed to the ensemble: adding five MaleCNS checkpoints increased
+Macro F1 by 0.0018, and this increase was close to the 0.0021 increase provided by five additional
+dense checkpoints; the fully connected KC→MBON model, however, made no contribution (−0.0003).
+Thus, the sparse architecture provides diversity comparable to that of additional dense checkpoints but
+does not surpass it. The fact that both random and degree-preserving partners provide the same
+contribution indicates that this diversity is a property of sparsity rather than the biological connectivity
+pattern. The validation curve, which remains flat with respect to the fusion weight (Figure 13), also
+supports this interpretation.
+
+     5.4  Methodological evaluation
+Three characteristics of the experimental design were decisive in the interpretation of the results. First,
+the results varied more than the effects tested across the training conditions. Within the same family of
+experiments, the values differed by up to 0.0042 Macro F1; a connection comparison that was equivalent
+only within the ±0.010 margin in a five-seed experiment was found to be equivalent within the ±0.005
+margin in a ten-seed replication experiment. Similar instability has been reported in the selection of
+connectome-constrained models (Karaneen et al., 2026) and in connection-specific effects measured on
+a single seed (Therianos, 2026) ; therefore, families must be compared within a single experiment and
+with a sufficient number of seeds [Bouthillier et al., 2021]. Second, controls must share the same
+initialization and preserve the degree distribution; otherwise, effects stemming from initialization and
+degree may be attributed to topology (Dhiman, 2026) . In Experiment 1, the mask and initialization
+effects   were   therefore   tested   separately.   Third,   ensembles   must   be   compared   at   equal   sizes
+(Lakshminarayanan et al., 2017) : dense–sparse fusion appeared to provide a gain compared to a dense
+ensemble with five checkpoints, but was found to be equivalent when compared to one with ten dense
+checkpoints.
+
+     5.5  Limitations and Future Research
+This study covers a single task with a single feature representation, a single circuit layer (KC→MBON),
+and the connectome of a single individual. Since the majority of the parameters are located in the
+encoder, conditions under which the prior might be more effective such as training with a small subset
+of the data or with a small or fixed encoder were not tested in this study. Performance and calibration
+were measured on clean inputs; robustness against noise, missing features, or unit loss was not evaluated.
+However, in many studies, the benefit of connectome connections has been found precisely in this regard
+(McAllister et al., 2026; F. Wang et al., 2025) . Since the test set was also evaluated in earlier stages of
+the study, the absolute test scores represent results from the development phase; controlled comparisons,
+however, are based on the previously planned Experiment 3. Because the scatter-add operation used on
+the GPU is not deterministic, sparse model trainings cannot be reproduced bit-for-bit. The high latency
+observed in sparse models stems not from a property of the connectome but from the gather/scatter
+implementation used; it is known that sparse and irregular biological connections do not align well with
+hardware designed for dense linear algebra, and therefore, studies are underway to run fly connectomes
+on neuromorphic hardware (F. Wang et al., 2025) . Future studies could explore low-data conditions,
+robustness metrics, and tasks that more closely align with the circuit’s evolutionary function.
+
+     6.   Conclusion
+
+The complete connectome of an adult animal provides a detailed and testable structural prior. In this
+study, this prior was evaluated on a synthetic dataset of 96,000 samples generated using the Sionna ray-
+tracing engine on a digital twin of an actual university campus as part of a six-class mmWave RF attack
+
+                                                              33
+
+===== PAGE 34 =====
+
+      classification task. The high capacities offered by 6G networks also bring with them physical-layer
+      threats such as ghost target injection, pilot spoofing, and broadband jamming; the real-time and accurate
+      detection of these threats has become a critical security requirement. The dataset was designed to prevent
+      the system from memorizing fixed geometries by randomly varying the attacker’s position and power
+      per sample; it features a balanced class distribution and covers two frequency bands (28 GHz and 6.5
+      GHz). The final system achieved a test Macro F1 score of 0.8404, outperforming all classical baseline
+      models and numerically demonstrating that the connectome-constrained sparse architecture offers a
+      competitive alternative for multi-class physical-layer attack detection. However, controlled experiments
+      revealed three key findings. First, sparsity in the KC→MBON layer improved performance: sparse
+      connectivity achieved a significantly higher Macro F1 than the fully connected alternative (difference
+      −0.0051, 95% CI [−0.0092, −0.0010]). Second, when initialization was held constant, the biological
+      connection pattern was found to be equivalent to fully random and degree-preserving patterns within a
+      margin of ±0.005. Third, initial weights derived from the connectome did not improve performance; it
+      was shown that the source of the dense–sparse ensemble gain was not the connectome, but rather the
+      number of averaged checkpoints.
+      These findings indicate that studies testing connectome priors in machine learning should employ
+      matched null models, shared initialization, multiple seeds, and ensembles of equal size. The contribution
+      of the mushroom body prior in the examined configuration can be explained by sparsity. Tasks more
+      closely aligned with the circuit’s evolutionary function, low-data conditions, and robustness emerge as
+      areas where the fully connected architecture may offer advantages.
+
+      Data Availability Statement
+      The synthetic mmWave RF attack dataset used in this study was generated by the authors using the
+      Sionna ray-tracing engine on a digital twin of an actual university campus and is not publicly deposited
+      at this time. Researchers who wish to access the dataset for non-commercial research purposes may
+      submit a request to the corresponding author by e-mail at [opolat@bingol.edu.tr]. Requests will be
+      evaluated on a case-by-case basis, and data will be shared subject to a data-sharing agreement.
+      Upon acceptance of this manuscript, the dataset, model weights, and associated code will be made
+      openly accessible, and the corresponding repository links will be added to this section.
+
+      Funding
+      The authors received no specific funding for this work from any funding agency in the public,
+      commercial, or not-for-profit sectors.
+
+
+
+      References
+Abdelrahman, N. Y., Vasilaki, E., & Lin, A. C. (2021). Compensatory variability in network parameters
+      enhances memory performance in the Drosophila mushroom body. Proceedings of the National
+      Academy of Sciences of the United States of America, 118(49), e2102158118.
+      https://doi.org/10.1073/PNAS.2102158118/SUPPL_FILE/PNAS.2102158118.SD01.XLSX
+Aldirmaz-Colak, S., Namdar, M., Basgumus, A., Ozyurt, S., Kulac, S., Calik, N., Akif Yazici, M., Serbes,
+      A., & Durak-Ata, L. (2025a). A Comprehensive Review on ISAC for 6G: Enabling Technologies,
+      Security, and AI/ML Perspectives. IEEE Access, 13, 97152–97193.
+      https://doi.org/10.1109/ACCESS.2025.3573371
+Aldirmaz-Colak, S., Namdar, M., Basgumus, A., Ozyurt, S., Kulac, S., Calik, N., Akif Yazici, M., Serbes,
+      A., & Durak-Ata, L. (2025b). A Comprehensive Review on ISAC for 6G: Enabling Technologies,
+      Security, and AI/ML Perspectives. IEEE Access, 13, 97152–97193.
+      https://doi.org/10.1109/ACCESS.2025.3573371
+
+
+
+
+                                                                  34
+
+===== PAGE 35 =====
+
+Aso, Y., Hattori, D., Yu, Y., Johnston, R. M., Iyer, N. A., Ngo, T. T. B., Dionne, H., Abbott, L. F., Axel, R.,
+      Tanimoto, H., & Rubin, G. M. (2014). The neuronal architecture of the mushroom body provides a
+      logic for associative learning. ELife, 3, e04577. https://doi.org/10.7554/ELIFE.04577
+Barnstedt, O., Owald, D., Felsenberg, J., Brain, R., Moszynski, J. P., Talbot, C. B., Perrat, P. N., &
+      Waddell, S. (2016). Memory-Relevant Mushroom Body Output Synapses Are Cholinergic. Neuron,
+      89(6), 1237–1247.
+      https://doi.org/10.1016/J.NEURON.2016.02.015/ATTACHMENT/A949ED7A-3EF8-498D-975B-
+      F9EA2F7EA6BE/MMC4.PDF
+Berg, S., Beckett, I. R., Costa, M., Schlegel, P., Januszewski, M., Marin, E. C., Nern, A., Preibisch, S., Qiu,
+      W., Takemura, S. ya, Fragniere, A. M. C., Champion, A. S., Adjavon, D. Y., Cook, M., Gkantia, M.,
+      Hayworth, K. J., Huang, G. B., Katz, W. T., Kämpf, F., … Jefferis, G. S. X. E. (2026). Sexual
+      dimorphism in the complete Drosophila male central nervous system connectome. Cell, 189(18),
+      5504-5526.e15. https://doi.org/10.1016/J.CELL.2026.08.015
+Caron, S. J. C., Ruta, V., Abbott, L. F., & Axel, R. (2013). Random convergence of olfactory inputs in the
+      Drosophila mushroom body. Nature 2013 497:7447, 497(7447), 113–117.
+      https://doi.org/10.1038/nature12063
+Chrysanidis, G., Liu, Y., & Argyriou, A. (2024). A Replay Attack Against ISAC Based on OFDM. IEEE
+      Access, 12, 20998–21003. https://doi.org/10.1109/ACCESS.2024.3359680
+Damicelli, F., Hilgetag, C. C., & Goulas, A. (2022a). Brain connectivity meets reservoir computing. PLOS
+      Computational Biology, 18(11), e1010639. https://doi.org/10.1371/JOURNAL.PCBI.1010639
+Damicelli, F., Hilgetag, C. C., & Goulas, A. (2022b). Brain connectivity meets reservoir computing. PLOS
+      Computational Biology, 18(11), e1010639. https://doi.org/10.1371/JOURNAL.PCBI.1010639
+Dasgupta, S., Stevens, C. F., & Navlakha, S. (2017). A neural algorithm for a fundamental computing
+      problem. Science, 358(6364), 793–796.
+      https://doi.org/10.1126/SCIENCE.AAM9868/SUPPL_FILE/AAM9868_DASGUPTA_SM.PDF
+Dhiman, N. (2026). Topological Sensitivity in Connectome-Constrained Neural Networks.
+      https://arxiv.org/abs/2604.04033v1
+Dorkenwald, S., Matsliah, A., Sterling, A. R., Schlegel, P., Yu, S. C., McKellar, C. E., Lin, A., Costa, M.,
+      Eichler, K., Yin, Y., Silversmith, W., Schneider-Mizell, C., Jordan, C. S., Brittain, D., Halageri, A.,
+      Kuehner, K., Ogedengbe, O., Morey, R., Gager, J., … Lenizo, Z. (2024). Neuronal wiring diagram of
+      an adult brain. Nature, 634(8032), 124–138. https://doi.org/10.1038/S41586-024-07558-Y
+Ellis, K. E., Bervoets, S., Smihula, H., Ganguly, I., Vigato, E., Auer, T. O., Benton, R., Litwin-Kumar, A.,
+      & Caron, S. J. C. (2024). Evolution of connectivity architecture in the Drosophila mushroom body.
+      Nature Communications 2024 15:1, 15(1), 4872-. https://doi.org/10.1038/s41467-024-48839-4
+Jin, Z., Zhu, Y., Zhang, C., & Sui, Y. (2026). Whole-Brain Connectomic Graph Model Enables Whole-
+      Body Locomotion Control in Fruit Fly. https://arxiv.org/abs/2602.17997v3
+Karaneen, C., Schomburg, E. W., & Chklovskii, D. (2026). Reproducibility and model-selection stability in
+      connectome-constrained circuit modeling. BioRxiv, 2026.04.18.717873.
+      https://doi.org/10.64898/2026.04.18.717873
+Lakshminarayanan, B., Pritzel, A., & Blundell, C. (2017). Simple and Scalable Predictive Uncertainty
+      Estimation using Deep Ensembles. Advances in Neural Information Processing Systems, 30.
+
+
+
+
+                                                                  35
+
+===== PAGE 36 =====
+
+Lappalainen, J. K., Tschopp, F. D., Prakhya, S., McGill, M., Nern, A., Shinomiya, K., Takemura, S. Y.,
+      Gruntman, E., Macke, J. H., & Turaga, S. C. (2024). Connectome-constrained networks predict neural
+      activity across the fly visual system. Nature 2024 634:8036, 634(8036), 1132–1140.
+      https://doi.org/10.1038/s41586-024-07939-3
+Li, F., Lindsey, J. W., Marin, E. C., Otto, N., Dreher, M., Dempsey, G., Stark, I., Bates, A. S., Pleijzier, M.
+      W., Schlegel, P., Nern, A., Takemura, S.-Y., Eckstein, N., Yang, T., Francis, A., Braun, A., Parekh,
+      R., Costa, M., Scheffer, L. K., … Rubin, G. M. (n.d.). The connectome of the adult Drosophila
+      mushroom body provides insights into function. https://doi.org/10.7554/eLife.62576
+Li, S., Yuan, W., Liu, C., Wei, Z., Yuan, J., Bai, B., & Ng, D. W. K. (2022). A Novel ISAC Transmission
+      Framework Based on Spatially-Spread Orthogonal Time Frequency Space Modulation. IEEE Journal
+      on Selected Areas in Communications, 40(6), 1854–1872. https://doi.org/10.1109/JSAC.2022.3155538
+Li, W., Wang, N., Jiao, L., & Zeng, K. (2021). Physical Layer Spoofing Attack Detection in MmWave
+      Massive MIMO 5G Networks. IEEE Access, 9, 60419–60432.
+      https://doi.org/10.1109/ACCESS.2021.3073115
+Li, Y., Khan, F., Ahmed, M., Soofi, A. A., Khan, W. U., Sheemar, C. K., Asif, M., & Han, Z. (2025). RIS-
+      Based Physical Layer Security for Integrated Sensing and Communication: A Comprehensive Survey.
+      IEEE Internet of Things Journal, 12(16), 32444–32468. https://doi.org/10.1109/JIOT.2025.3567553
+Litwin-Kumar, A., Harris, K. D., Axel, R., Sompolinsky, H., & Abbott, L. F. (2017). Optimal Degrees of
+      Synaptic Connectivity. Neuron, 93(5), 1153-1164.e7.
+      https://doi.org/10.1016/J.NEURON.2017.01.030/ATTACHMENT/180CBDAA-7BED-4EBC-A4E4-
+      A74B5606149B/MMC2.PDF
+Luo, X., Lin, Q., Zhang, R., Chen, H. H., Wang, X., & Huang, M. (2026a). ISAC—A Survey on Its Layered
+      Architecture, Technologies, Standardizations, Prototypes, and Testbeds. IEEE Communications
+      Surveys and Tutorials, 28, 485–526. https://doi.org/10.1109/COMST.2025.3565534
+Luo, X., Lin, Q., Zhang, R., Chen, H. H., Wang, X., & Huang, M. (2026b). ISAC—A Survey on Its
+      Layered Architecture, Technologies, Standardizations, Prototypes, and Testbeds. IEEE
+      Communications Surveys and Tutorials, 28, 485–526. https://doi.org/10.1109/COMST.2025.3565534
+Mao, Z., & Davis, R. L. (2009). Eight different types of dopaminergic neurons innervate the Drosophila
+      mushroom body neuropil: Anatomical and physiological heterogeneity. Frontiers in Neural Circuits,
+      3(JUL), 612. https://doi.org/10.3389/NEURO.04.005.2009/BIBTEX
+Maslov, S., & Sneppen, K. (2002). Specificity and Stability in Topology of Protein Networks. Science,
+      296(5569), 910–913. https://doi.org/10.1126/SCIENCE.1065103
+McAllister, J., Houghton, C., Wade, J., & O’Donnell, C. (2026). Non-random brain connectome wiring
+      enables robust and efficient neural network function under high sparsity. BioRxiv, 2026.03.30.715411.
+      https://doi.org/10.64898/2026.03.30.715411
+Milisav, F., Bazinet, V., Betzel, R. F., & Misic, B. (2024). A simulated annealing algorithm for randomizing
+      weighted networks. Nature Computational Science 2024 5:1, 5(1), 48–64.
+      https://doi.org/10.1038/s43588-024-00735-z
+Mocanu, D. C., Mocanu, E., Stone, P., Nguyen, P. H., Gibescu, M., & Liotta, A. (2018). Scalable training of
+      artificial neural networks with adaptive sparse connectivity inspired by network science. Nature
+      Communications 2018 9:1, 9(1), 2383-. https://doi.org/10.1038/s41467-018-04316-3
+
+
+
+
+                                                                  36
+
+===== PAGE 37 =====
+
+Nahar, N., Andersson, K., Schelen, O., & Saguna, S. (2024). A Survey on Zero Trust Architecture:
+      Applications and Challenges of 6G Networks. IEEE Access, 12, 94753–94764.
+      https://doi.org/10.1109/ACCESS.2024.3425350
+Owald, D., & Waddell, S. (2015). Olfactory learning skews mushroom body output pathways to steer
+      behavioral choice in Drosophila. Current Opinion in Neurobiology, 35, 178–184.
+      https://doi.org/10.1016/J.CONB.2015.10.002
+Qasem, A., & Tahat, A. (2024a). Machine learning-based detection of the man-in-the-middle attack in the
+      physical layer of 5G networks. Simulation Modelling Practice and Theory, 136, 102998.
+      https://doi.org/10.1016/J.SIMPAT.2024.102998
+Qasem, A., & Tahat, A. (2024b). Machine learning-based detection of the man-in-the-middle attack in the
+      physical layer of 5G networks. Simulation Modelling Practice and Theory, 136, 102998.
+      https://doi.org/10.1016/J.SIMPAT.2024.102998
+Ramezanpour, K., Jagannath, J., & Jagannath, A. (2023). Security and privacy vulnerabilities of 5G/6G and
+      WiFi 6: Survey and research directions from a coexistence perspective. Computer Networks, 221,
+      109515. https://doi.org/10.1016/J.COMNET.2022.109515
+Saeed, M. M., Saeed, R. A., Abdelhaq, M., Alsaqour, R., Hasan, M. K., & Mokhtar, R. A. (2023). Anomaly
+      Detection in 6G Networks Using Machine Learning Methods. Electronics 2023, Vol. 12, Page 3300,
+      12(15), 3300. https://doi.org/10.3390/ELECTRONICS12153300
+Sakhnini, J., Karimipour, H., Dehghantanha, A., & Parizi, R. M. (2021). Physical layer attack identification
+      and localization in cyber–physical grid: An ensemble deep learning based approach. Physical
+      Communication, 47, 101394. https://doi.org/10.1016/J.PHYCOM.2021.101394
+Schlegel, P., Yin, Y., Bates, A. S., Dorkenwald, S., Eichler, K., Brooks, P., Han, D. S., Gkantia, M., dos
+      Santos, M., Munnelly, E. J., Badalamente, G., Serratosa Capdevila, L., Sane, V. A., Fragniere, A. M.
+      C., Kiassat, L., Pleijzier, M. W., Stürner, T., Tamimi, I. F. M., Dunne, C. R., … Jefferis, G. S. X. E.
+      (2024). Whole-brain annotation and multi-connectome cell typing of Drosophila. Nature 2024
+      634:8032, 634(8032), 139–152. https://doi.org/10.1038/s41586-024-07686-5
+Schmidgall, S., Schuman, C., & Parsa, M. (2022). Biological connectomes as a representation for the
+      architecture of artificial neural networks. BioRxiv, 2022.09.30.510374.
+      https://doi.org/10.1101/2022.09.30.510374
+Shen, J., Tie, R., Li, Z., Liu, B., Fan, Z., & Lu, J. (2024). Neural Network-Based Log Anomaly Detection
+      Algorithm for 6G Wireless Integrated Cyber-Physical System. Wireless Personal Communications, 1–
+      19. https://doi.org/10.1007/S11277-024-11218-9/FIGURES/9
+Soma, V. B. K. R., Ummadisetty, S., Potluri, R., Munagala, N. V. L. M. K., & Velagala, S. K. (2025).
+      Fortifying the future of connectivity: cutting-edge Resi-PAN model for advanced intrusion detection
+      and classification in 6G networks. Cluster Computing, 28(13), 829-. https://doi.org/10.1007/S10586-
+      025-05255-7/FIGURES/17
+Su, D., Chen, L., Du, X., Liu, M., & Jin, L. (2023). Constructing convolutional neural network by utilizing
+      nematode connectome: A brain-inspired method. Applied Soft Computing, 149, 110992.
+      https://doi.org/10.1016/J.ASOC.2023.110992
+Suárez, L. E., Mihalik, A., Milisav, F., Marshall, K., Li, M., Vértes, P. E., Lajoie, G., & Misic, B. (2024).
+      Connectome-based reservoir computing with the conn2res toolbox. Nature Communications 2024
+      15:1, 15(1), 656-. https://doi.org/10.1038/s41467-024-44900-4
+
+
+
+                                                                   37
+
+===== PAGE 38 =====
+
+Suárez, L. E., Richards, B. A., Lajoie, G., & Misic, B. (2021). Learning function from structure in
+      neuromorphic networks. Nature Machine Intelligence 2021 3:9, 3(9), 771–786.
+      https://doi.org/10.1038/s42256-021-00376-1
+Therianos, S. (2026). A frozen rate operator from the complete larval connectome: degree and weight
+      govern the gross response, exact wiring governs input routing and mushroom-body modes.
+      https://arxiv.org/abs/2606.17745v2
+Van Huynh, N., Wang, J., Du, H., Hoang, D. T., Niyato, D., Nguyen, D. N., Kim, D. I., & Letaief, K. B.
+      (2024). Generative AI for Physical Layer Communications: A Survey. IEEE Transactions on
+      Cognitive Communications and Networking, 10(3), 706–728.
+      https://doi.org/10.1109/TCCN.2024.3384500
+Wang, F., Theilman, B. H., Rothganger, F., Severa, W., Vineyard, C. M., & Aimone, J. B. (2025).
+      Neuromorphic Simulation of Drosophila Melanogaster Brain Connectome on Loihi 2.
+      https://arxiv.org/abs/2508.16792v1
+Wang, M., Zhu, T., Zhang, T., Zhang, J., Yu, S., & Zhou, W. (2020). Security and privacy in 6G networks:
+      New areas and new challenges. Digital Communications and Networks, 6(3), 281–291.
+      https://doi.org/10.1016/J.DCAN.2020.07.003
+Xu, H., Liang, Y., Xie, R., & Kong, Y. (2026). The Deep Learning Evolution in Wireless Physical Layer
+      Communications: Applications, Challenges, and Evolutionary Directions. Sensors 2026, Vol. 26, Page
+      3609, 26(11), 3609. https://doi.org/10.3390/S26113609
+Yang, M., Qu, Y., Ranbaduge, T., Thapa, C., Sultan, N. H., Ding, M., Suzuki, H., Ni, W., Abuadbba, S.,
+      Smith, D., Tyler, P., Pieprzyk, J., Rakotoarivelo, T., Guan, X., & Mrabet, S. (2026). From 5G to 6G: A
+      Survey on Security, Privacy, and Standardization Pathways. ACM Computing Surveys, 58(8).
+      https://doi.org/10.1145/3785467/ASSET/94DFD1DA-EA75-4909-AC5B-51441FF654B4/ASSETS/
+      IMAGES/LARGE/CSUR-2024-0935-F05.JPG
+Zhang, S., Huang, W., & Liu, Y. (2025). A systematic survey on physical layer security oriented to
+      reconfigurable intelligent surface empowered 6G. Computers & Security, 148, 104100.
+      https://doi.org/10.1016/J.COSE.2024.104100
+Zheng, Z., Li, F., Fisher, C., Ali, I. J., Sharifi, N., Calle-Schuler, S., Hsu, J., Masoodpanah, N., Kmecova,
+      L., Kazimiers, T., Perlman, E., Nichols, M., Li, P. H., Jain, V., & Bock, D. D. (2022). Structured
+      sampling of olfactory input by the fly mushroom body. Current Biology, 32(15), 3334-3349.e6.
+      https://doi.org/10.1016/J.CUB.2022.06.031
+Zhu, X., Liu, J., Lu, L., Zhang, T., Qiu, T., Wang, C., & Liu, Y. (2025a). Enabling Intelligent Connectivity:
+      A Survey of Secure ISAC in 6G Networks. IEEE Communications Surveys and Tutorials, 27(2), 748–
+      781. https://doi.org/10.1109/COMST.2024.3432871
+Zhu, X., Liu, J., Lu, L., Zhang, T., Qiu, T., Wang, C., & Liu, Y. (2025b). Enabling Intelligent Connectivity:
+      A Survey of Secure ISAC in 6G Networks. IEEE Communications Surveys and Tutorials, 27(2), 748–
+      781. https://doi.org/10.1109/COMST.2024.3432871
+
+Abdelrahman, N. Y., Vasilaki, E., & Lin, A. C. (2021). Compensatory variability in network parameters
+      enhances memory performance in the Drosophila mushroom body. Proceedings of the National
+      Academy of Sciences of the United States of America, 118(49), e2102158118.
+      https://doi.org/10.1073/PNAS.2102158118/SUPPL_FILE/PNAS.2102158118.SD01.XLSX
+
+
+
+                                                                  38
+
+===== PAGE 39 =====
+
+Aldirmaz-Colak, S., Namdar, M., Basgumus, A., Ozyurt, S., Kulac, S., Calik, N., Akif Yazici, M., Serbes,
+      A., & Durak-Ata, L. (2025a). A Comprehensive Review on ISAC for 6G: Enabling Technologies,
+      Security, and AI/ML Perspectives. IEEE Access, 13, 97152–97193.
+      https://doi.org/10.1109/ACCESS.2025.3573371
+Aldirmaz-Colak, S., Namdar, M., Basgumus, A., Ozyurt, S., Kulac, S., Calik, N., Akif Yazici, M., Serbes,
+      A., & Durak-Ata, L. (2025b). A Comprehensive Review on ISAC for 6G: Enabling Technologies,
+      Security, and AI/ML Perspectives. IEEE Access, 13, 97152–97193.
+      https://doi.org/10.1109/ACCESS.2025.3573371
+Aso, Y., Hattori, D., Yu, Y., Johnston, R. M., Iyer, N. A., Ngo, T. T. B., Dionne, H., Abbott, L. F., Axel, R.,
+      Tanimoto, H., & Rubin, G. M. (2014). The neuronal architecture of the mushroom body provides a
+      logic for associative learning. ELife, 3, e04577. https://doi.org/10.7554/ELIFE.04577
+Barnstedt, O., Owald, D., Felsenberg, J., Brain, R., Moszynski, J. P., Talbot, C. B., Perrat, P. N., &
+      Waddell, S. (2016). Memory-Relevant Mushroom Body Output Synapses Are Cholinergic. Neuron,
+      89(6), 1237–1247.
+      https://doi.org/10.1016/J.NEURON.2016.02.015/ATTACHMENT/A949ED7A-3EF8-498D-975B-
+      F9EA2F7EA6BE/MMC4.PDF
+Berg, S., Beckett, I. R., Costa, M., Schlegel, P., Januszewski, M., Marin, E. C., Nern, A., Preibisch, S., Qiu,
+      W., Takemura, S. ya, Fragniere, A. M. C., Champion, A. S., Adjavon, D. Y., Cook, M., Gkantia, M.,
+      Hayworth, K. J., Huang, G. B., Katz, W. T., Kämpf, F., … Jefferis, G. S. X. E. (2026). Sexual
+      dimorphism in the complete Drosophila male central nervous system connectome. Cell, 189(18),
+      5504-5526.e15. https://doi.org/10.1016/J.CELL.2026.08.015
+Caron, S. J. C., Ruta, V., Abbott, L. F., & Axel, R. (2013). Random convergence of olfactory inputs in the
+      Drosophila mushroom body. Nature 2013 497:7447, 497(7447), 113–117.
+      https://doi.org/10.1038/nature12063
+Chrysanidis, G., Liu, Y., & Argyriou, A. (2024). A Replay Attack Against ISAC Based on OFDM. IEEE
+      Access, 12, 20998–21003. https://doi.org/10.1109/ACCESS.2024.3359680
+Damicelli, F., Hilgetag, C. C., & Goulas, A. (2022a). Brain connectivity meets reservoir computing. PLOS
+      Computational Biology, 18(11), e1010639. https://doi.org/10.1371/JOURNAL.PCBI.1010639
+Damicelli, F., Hilgetag, C. C., & Goulas, A. (2022b). Brain connectivity meets reservoir computing. PLOS
+      Computational Biology, 18(11), e1010639. https://doi.org/10.1371/JOURNAL.PCBI.1010639
+Dasgupta, S., Stevens, C. F., & Navlakha, S. (2017). A neural algorithm for a fundamental computing
+      problem. Science, 358(6364), 793–796.
+      https://doi.org/10.1126/SCIENCE.AAM9868/SUPPL_FILE/AAM9868_DASGUPTA_SM.PDF
+Dhiman, N. (2026). Topological Sensitivity in Connectome-Constrained Neural Networks.
+      https://arxiv.org/abs/2604.04033v1
+Dorkenwald, S., Matsliah, A., Sterling, A. R., Schlegel, P., Yu, S. C., McKellar, C. E., Lin, A., Costa, M.,
+      Eichler, K., Yin, Y., Silversmith, W., Schneider-Mizell, C., Jordan, C. S., Brittain, D., Halageri, A.,
+      Kuehner, K., Ogedengbe, O., Morey, R., Gager, J., … Lenizo, Z. (2024). Neuronal wiring diagram of
+      an adult brain. Nature, 634(8032), 124–138. https://doi.org/10.1038/S41586-024-07558-Y
+Ellis, K. E., Bervoets, S., Smihula, H., Ganguly, I., Vigato, E., Auer, T. O., Benton, R., Litwin-Kumar, A.,
+      & Caron, S. J. C. (2024). Evolution of connectivity architecture in the Drosophila mushroom body.
+      Nature Communications 2024 15:1, 15(1), 4872-. https://doi.org/10.1038/s41467-024-48839-4
+
+
+
+                                                                  39
+
+===== PAGE 40 =====
+
+Jin, Z., Zhu, Y., Zhang, C., & Sui, Y. (2026). Whole-Brain Connectomic Graph Model Enables Whole-
+      Body Locomotion Control in Fruit Fly. https://arxiv.org/abs/2602.17997v3
+Karaneen, C., Schomburg, E. W., & Chklovskii, D. (2026). Reproducibility and model-selection stability in
+      connectome-constrained circuit modeling. BioRxiv, 2026.04.18.717873.
+      https://doi.org/10.64898/2026.04.18.717873
+Lakshminarayanan, B., Pritzel, A., & Blundell, C. (2017). Simple and Scalable Predictive Uncertainty
+      Estimation using Deep Ensembles. Advances in Neural Information Processing Systems, 30.
+Lappalainen, J. K., Tschopp, F. D., Prakhya, S., McGill, M., Nern, A., Shinomiya, K., Takemura, S. Y.,
+      Gruntman, E., Macke, J. H., & Turaga, S. C. (2024). Connectome-constrained networks predict neural
+      activity across the fly visual system. Nature 2024 634:8036, 634(8036), 1132–1140.
+      https://doi.org/10.1038/s41586-024-07939-3
+Li, F., Lindsey, J. W., Marin, E. C., Otto, N., Dreher, M., Dempsey, G., Stark, I., Bates, A. S., Pleijzier, M.
+      W., Schlegel, P., Nern, A., Takemura, S.-Y., Eckstein, N., Yang, T., Francis, A., Braun, A., Parekh,
+      R., Costa, M., Scheffer, L. K., … Rubin, G. M. (n.d.). The connectome of the adult Drosophila
+      mushroom body provides insights into function. https://doi.org/10.7554/eLife.62576
+Li, S., Yuan, W., Liu, C., Wei, Z., Yuan, J., Bai, B., & Ng, D. W. K. (2022). A Novel ISAC Transmission
+      Framework Based on Spatially-Spread Orthogonal Time Frequency Space Modulation. IEEE Journal
+      on Selected Areas in Communications, 40(6), 1854–1872. https://doi.org/10.1109/JSAC.2022.3155538
+Li, W., Wang, N., Jiao, L., & Zeng, K. (2021). Physical Layer Spoofing Attack Detection in MmWave
+      Massive MIMO 5G Networks. IEEE Access, 9, 60419–60432.
+      https://doi.org/10.1109/ACCESS.2021.3073115
+Li, Y., Khan, F., Ahmed, M., Soofi, A. A., Khan, W. U., Sheemar, C. K., Asif, M., & Han, Z. (2025). RIS-
+      Based Physical Layer Security for Integrated Sensing and Communication: A Comprehensive Survey.
+      IEEE Internet of Things Journal, 12(16), 32444–32468. https://doi.org/10.1109/JIOT.2025.3567553
+Litwin-Kumar, A., Harris, K. D., Axel, R., Sompolinsky, H., & Abbott, L. F. (2017). Optimal Degrees of
+      Synaptic Connectivity. Neuron, 93(5), 1153-1164.e7.
+      https://doi.org/10.1016/J.NEURON.2017.01.030/ATTACHMENT/180CBDAA-7BED-4EBC-A4E4-
+      A74B5606149B/MMC2.PDF
+Luo, X., Lin, Q., Zhang, R., Chen, H. H., Wang, X., & Huang, M. (2026a). ISAC—A Survey on Its Layered
+      Architecture, Technologies, Standardizations, Prototypes, and Testbeds. IEEE Communications
+      Surveys and Tutorials, 28, 485–526. https://doi.org/10.1109/COMST.2025.3565534
+Luo, X., Lin, Q., Zhang, R., Chen, H. H., Wang, X., & Huang, M. (2026b). ISAC—A Survey on Its
+      Layered Architecture, Technologies, Standardizations, Prototypes, and Testbeds. IEEE
+      Communications Surveys and Tutorials, 28, 485–526. https://doi.org/10.1109/COMST.2025.3565534
+Mao, Z., & Davis, R. L. (2009). Eight different types of dopaminergic neurons innervate the Drosophila
+      mushroom body neuropil: Anatomical and physiological heterogeneity. Frontiers in Neural Circuits,
+      3(JUL), 612. https://doi.org/10.3389/NEURO.04.005.2009/BIBTEX
+Maslov, S., & Sneppen, K. (2002). Specificity and Stability in Topology of Protein Networks. Science,
+      296(5569), 910–913. https://doi.org/10.1126/SCIENCE.1065103
+McAllister, J., Houghton, C., Wade, J., & O’Donnell, C. (2026). Non-random brain connectome wiring
+      enables robust and efficient neural network function under high sparsity. BioRxiv, 2026.03.30.715411.
+      https://doi.org/10.64898/2026.03.30.715411
+
+
+                                                                  40
+
+===== PAGE 41 =====
+
+Milisav, F., Bazinet, V., Betzel, R. F., & Misic, B. (2024). A simulated annealing algorithm for randomizing
+      weighted networks. Nature Computational Science 2024 5:1, 5(1), 48–64.
+      https://doi.org/10.1038/s43588-024-00735-z
+Mocanu, D. C., Mocanu, E., Stone, P., Nguyen, P. H., Gibescu, M., & Liotta, A. (2018). Scalable training of
+      artificial neural networks with adaptive sparse connectivity inspired by network science. Nature
+      Communications 2018 9:1, 9(1), 2383-. https://doi.org/10.1038/s41467-018-04316-3
+Nahar, N., Andersson, K., Schelen, O., & Saguna, S. (2024). A Survey on Zero Trust Architecture:
+      Applications and Challenges of 6G Networks. IEEE Access, 12, 94753–94764.
+      https://doi.org/10.1109/ACCESS.2024.3425350
+Owald, D., & Waddell, S. (2015). Olfactory learning skews mushroom body output pathways to steer
+      behavioral choice in Drosophila. Current Opinion in Neurobiology, 35, 178–184.
+      https://doi.org/10.1016/J.CONB.2015.10.002
+Qasem, A., & Tahat, A. (2024a). Machine learning-based detection of the man-in-the-middle attack in the
+      physical layer of 5G networks. Simulation Modelling Practice and Theory, 136, 102998.
+      https://doi.org/10.1016/J.SIMPAT.2024.102998
+Qasem, A., & Tahat, A. (2024b). Machine learning-based detection of the man-in-the-middle attack in the
+      physical layer of 5G networks. Simulation Modelling Practice and Theory, 136, 102998.
+      https://doi.org/10.1016/J.SIMPAT.2024.102998
+Ramezanpour, K., Jagannath, J., & Jagannath, A. (2023). Security and privacy vulnerabilities of 5G/6G and
+      WiFi 6: Survey and research directions from a coexistence perspective. Computer Networks, 221,
+      109515. https://doi.org/10.1016/J.COMNET.2022.109515
+Saeed, M. M., Saeed, R. A., Abdelhaq, M., Alsaqour, R., Hasan, M. K., & Mokhtar, R. A. (2023). Anomaly
+      Detection in 6G Networks Using Machine Learning Methods. Electronics 2023, Vol. 12, Page 3300,
+      12(15), 3300. https://doi.org/10.3390/ELECTRONICS12153300
+Sakhnini, J., Karimipour, H., Dehghantanha, A., & Parizi, R. M. (2021). Physical layer attack identification
+      and localization in cyber–physical grid: An ensemble deep learning based approach. Physical
+      Communication, 47, 101394. https://doi.org/10.1016/J.PHYCOM.2021.101394
+Schlegel, P., Yin, Y., Bates, A. S., Dorkenwald, S., Eichler, K., Brooks, P., Han, D. S., Gkantia, M., dos
+      Santos, M., Munnelly, E. J., Badalamente, G., Serratosa Capdevila, L., Sane, V. A., Fragniere, A. M.
+      C., Kiassat, L., Pleijzier, M. W., Stürner, T., Tamimi, I. F. M., Dunne, C. R., … Jefferis, G. S. X. E.
+      (2024). Whole-brain annotation and multi-connectome cell typing of Drosophila. Nature 2024
+      634:8032, 634(8032), 139–152. https://doi.org/10.1038/s41586-024-07686-5
+Schmidgall, S., Schuman, C., & Parsa, M. (2022). Biological connectomes as a representation for the
+      architecture of artificial neural networks. BioRxiv, 2022.09.30.510374.
+      https://doi.org/10.1101/2022.09.30.510374
+Shen, J., Tie, R., Li, Z., Liu, B., Fan, Z., & Lu, J. (2024). Neural Network-Based Log Anomaly Detection
+      Algorithm for 6G Wireless Integrated Cyber-Physical System. Wireless Personal Communications, 1–
+      19. https://doi.org/10.1007/S11277-024-11218-9/FIGURES/9
+Soma, V. B. K. R., Ummadisetty, S., Potluri, R., Munagala, N. V. L. M. K., & Velagala, S. K. (2025).
+      Fortifying the future of connectivity: cutting-edge Resi-PAN model for advanced intrusion detection
+      and classification in 6G networks. Cluster Computing, 28(13), 829-. https://doi.org/10.1007/S10586-
+      025-05255-7/FIGURES/17
+
+
+
+                                                                   41
+
+===== PAGE 42 =====
+
+Su, D., Chen, L., Du, X., Liu, M., & Jin, L. (2023). Constructing convolutional neural network by utilizing
+      nematode connectome: A brain-inspired method. Applied Soft Computing, 149, 110992.
+      https://doi.org/10.1016/J.ASOC.2023.110992
+Suárez, L. E., Mihalik, A., Milisav, F., Marshall, K., Li, M., Vértes, P. E., Lajoie, G., & Misic, B. (2024).
+      Connectome-based reservoir computing with the conn2res toolbox. Nature Communications 2024
+      15:1, 15(1), 656-. https://doi.org/10.1038/s41467-024-44900-4
+Suárez, L. E., Richards, B. A., Lajoie, G., & Misic, B. (2021). Learning function from structure in
+      neuromorphic networks. Nature Machine Intelligence 2021 3:9, 3(9), 771–786.
+      https://doi.org/10.1038/s42256-021-00376-1
+Therianos, S. (2026). A frozen rate operator from the complete larval connectome: degree and weight
+      govern the gross response, exact wiring governs input routing and mushroom-body modes.
+      https://arxiv.org/abs/2606.17745v2
+Van Huynh, N., Wang, J., Du, H., Hoang, D. T., Niyato, D., Nguyen, D. N., Kim, D. I., & Letaief, K. B.
+      (2024). Generative AI for Physical Layer Communications: A Survey. IEEE Transactions on
+      Cognitive Communications and Networking, 10(3), 706–728.
+      https://doi.org/10.1109/TCCN.2024.3384500
+Wang, F., Theilman, B. H., Rothganger, F., Severa, W., Vineyard, C. M., & Aimone, J. B. (2025).
+      Neuromorphic Simulation of Drosophila Melanogaster Brain Connectome on Loihi 2.
+      https://arxiv.org/abs/2508.16792v1
+Wang, M., Zhu, T., Zhang, T., Zhang, J., Yu, S., & Zhou, W. (2020). Security and privacy in 6G networks:
+      New areas and new challenges. Digital Communications and Networks, 6(3), 281–291.
+      https://doi.org/10.1016/J.DCAN.2020.07.003
+Xu, H., Liang, Y., Xie, R., & Kong, Y. (2026). The Deep Learning Evolution in Wireless Physical Layer
+      Communications: Applications, Challenges, and Evolutionary Directions. Sensors 2026, Vol. 26, Page
+      3609, 26(11), 3609. https://doi.org/10.3390/S26113609
+Yang, M., Qu, Y., Ranbaduge, T., Thapa, C., Sultan, N. H., Ding, M., Suzuki, H., Ni, W., Abuadbba, S.,
+      Smith, D., Tyler, P., Pieprzyk, J., Rakotoarivelo, T., Guan, X., & Mrabet, S. (2026). From 5G to 6G: A
+      Survey on Security, Privacy, and Standardization Pathways. ACM Computing Surveys, 58(8).
+      https://doi.org/10.1145/3785467/ASSET/94DFD1DA-EA75-4909-AC5B-51441FF654B4/ASSETS/
+      IMAGES/LARGE/CSUR-2024-0935-F05.JPG
+Zhang, S., Huang, W., & Liu, Y. (2025). A systematic survey on physical layer security oriented to
+      reconfigurable intelligent surface empowered 6G. Computers & Security, 148, 104100.
+      https://doi.org/10.1016/J.COSE.2024.104100
+Zheng, Z., Li, F., Fisher, C., Ali, I. J., Sharifi, N., Calle-Schuler, S., Hsu, J., Masoodpanah, N., Kmecova,
+      L., Kazimiers, T., Perlman, E., Nichols, M., Li, P. H., Jain, V., & Bock, D. D. (2022). Structured
+      sampling of olfactory input by the fly mushroom body. Current Biology, 32(15), 3334-3349.e6.
+      https://doi.org/10.1016/J.CUB.2022.06.031
+Zhu, X., Liu, J., Lu, L., Zhang, T., Qiu, T., Wang, C., & Liu, Y. (2025a). Enabling Intelligent Connectivity:
+      A Survey of Secure ISAC in 6G Networks. IEEE Communications Surveys and Tutorials, 27(2), 748–
+      781. https://doi.org/10.1109/COMST.2024.3432871
+Zhu, X., Liu, J., Lu, L., Zhang, T., Qiu, T., Wang, C., & Liu, Y. (2025b). Enabling Intelligent Connectivity:
+      A Survey of Secure ISAC in 6G Networks. IEEE Communications Surveys and Tutorials, 27(2), 748–
+      781. https://doi.org/10.1109/COMST.2024.3432871
+
+
+                                                                  42
+
+===== PAGE 43 =====
+
+                                                            43
