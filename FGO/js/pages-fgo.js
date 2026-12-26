@@ -1,5 +1,5 @@
 import { element } from './render.js';
-import { exportBox, importBox, loadBox, saveBox, STORAGE_KEY } from './storage.js';
+import { applyRarityMaxLevelMigration, defaultLevelForServant, exportBox, importBox, loadBox, saveBox, STORAGE_KEY } from './storage.js';
 import { renderBondBonusDashboard } from './views/bond-bonus-dashboard.js';
 import { readBoxFilters, renderBoxRows, renderBoxView } from './views/box.js';
 
@@ -29,6 +29,7 @@ async function start() {
   function readSavedBox() {
     try {
       state = loadBox(storage, validIds);
+      if (applyRarityMaxLevelMigration(state, servants)) state = saveBox(storage, state, validIds);
       available = true;
       notice.textContent = '';
     } catch (error) {
@@ -44,7 +45,7 @@ async function start() {
       else link.removeAttribute('aria-current');
     }
     app.replaceChildren(view === '#box'
-      ? renderBoxView(state, servants, facets, query)
+      ? renderBoxView(state, servants, facets, query, servantBuffs)
       : renderBondBonusDashboard(servants, state.box, servantBuffs));
   }
 
@@ -69,7 +70,7 @@ async function start() {
 
   function refreshBoxResults(form) {
     query = readBoxFilters(form);
-    app.querySelector('#box-results').replaceWith(renderBoxRows(state, servants, query));
+    app.querySelector('#box-results').replaceWith(renderBoxRows(state, servants, query, servantBuffs));
   }
 
   app.addEventListener('input', ({ target }) => {
@@ -109,6 +110,16 @@ async function start() {
     const control = target.closest('button');
     if (!control) return;
     const { servantId, action, boxId, bondStage, deleteBoxId } = control.dataset;
+    if (control.dataset.boxSkillStep != null) {
+      const record = state.box[boxId];
+      if (record) {
+        const index = Number(control.dataset.skillIndex);
+        const current = Number(record.skills[index]) || 1;
+        const next = control.dataset.boxSkillStep === 'max' ? 10 : Math.min(10, Math.max(1, current + Number(control.dataset.boxSkillStep)));
+        save({ ...state, box: { ...state.box, [boxId]: { ...record, skills: record.skills.map((value, i) => i === index ? next : value) } } }, 'BOX 已保存。');
+      }
+      return;
+    }
     if (byId.has(Number(servantId))) {
       const servant = byId.get(Number(servantId));
       preview.querySelector('h2').textContent = servant.name_cn;
@@ -126,11 +137,10 @@ async function start() {
         return;
       }
       case 'picker-add-box': {
-        const level = app.querySelector('[name="picker-level"]').value;
         const selected = app.querySelectorAll('[data-picker-servant-id][aria-pressed="true"]');
         for (const tile of selected) {
           const id = Number(tile.dataset.pickerServantId);
-          if (!box[id]) box[id] = { id, level, npLevel: 1, skills: [1, 1, 1] };
+          if (!box[id]) box[id] = { id, level: defaultLevelForServant(byId.get(id)), npLevel: 1, skills: [1, 1, 1] };
         }
         save({ ...state, box }, `已加入 ${selected.length} 骑从者。`);
         return;

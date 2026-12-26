@@ -1,5 +1,6 @@
 import { normalizeText } from '../query.js';
 import { element, localAssetPath, sectionHeading } from '../render.js';
+import { RARITY_MAX_LEVEL } from '../storage.js';
 
 function servantMap(servants) {
   return new Map(servants.map(servant => [Number(servant.id), servant]));
@@ -36,25 +37,69 @@ function avatar(servant, id, extraClass = '') {
   return frame;
 }
 
-function renderRow({ box, servant }) {
+function formatBuffValue(value) {
+  const number = Number(value) || 0;
+  return Number.isInteger(number) ? String(number) : number.toFixed(1);
+}
+
+function buffSummary(buffs) {
+  const data = buffs || { a: 0, b: 0, c: 0, selfCharge: 0, allyCharge: 0 };
+  const title = `A类增伤 ${formatBuffValue(data.a)}% · B类增伤 ${formatBuffValue(data.b)}% · C类增伤 ${formatBuffValue(data.c)}% · 自充 ${formatBuffValue(data.selfCharge)}% · 他充 ${formatBuffValue(data.allyCharge)}%`;
+  return element('div', { className: 'box-buffs', attrs: { title, 'aria-label': title }, children: [
+    element('span', { className: 'box-buffs__group', children: [
+      element('span', { className: 'box-buffs__label', text: '增伤' }),
+      element('span', { className: 'box-buff is-a', children: [element('b', { text: 'A' }), element('span', { text: formatBuffValue(data.a) })] }),
+      element('span', { className: 'box-buff is-b', children: [element('b', { text: 'B' }), element('span', { text: formatBuffValue(data.b) })] }),
+      element('span', { className: 'box-buff is-c', children: [element('b', { text: 'C' }), element('span', { text: formatBuffValue(data.c) })] }),
+    ] }),
+    element('span', { className: 'box-buffs__group', children: [
+      element('span', { className: 'box-buffs__label', text: '充能' }),
+      element('span', { className: 'box-buff is-self', children: [element('b', { text: '自' }), element('span', { text: formatBuffValue(data.selfCharge) })] }),
+      element('span', { className: 'box-buff is-ally', children: [element('b', { text: '他' }), element('span', { text: formatBuffValue(data.allyCharge) })] }),
+    ] }),
+  ] });
+}
+
+function skillControl(box, name, level, index) {
+  return element('span', { className: 'box-skill-stepper', children: [
+    element('button', {
+      className: 'box-step', attrs: { type: 'button', 'aria-label': `${name}技能${index + 1}等级减一` },
+      dataset: { boxSkillStep: '-1', boxId: box.id, skillIndex: index }, text: '−',
+    }),
+    statInput(box.id, 'skills', level, 1, 10, `${name}技能${index + 1}等级`, index),
+    element('button', {
+      className: 'box-step', attrs: { type: 'button', 'aria-label': `${name}技能${index + 1}等级加一` },
+      dataset: { boxSkillStep: '1', boxId: box.id, skillIndex: index }, text: '+',
+    }),
+    element('button', {
+      className: 'box-step box-step--max', attrs: { type: 'button', 'aria-label': `${name}技能${index + 1}直接设为10` },
+      dataset: { boxSkillStep: 'max', boxId: box.id, skillIndex: index }, text: '10',
+    }),
+  ] });
+}
+
+function renderRow({ box, servant, buffs }) {
   const name = servant?.name_cn || `未知从者 No.${box.id}`;
   const bondClass = box.maxBond ? 'box-avatar--max-bond' : box.bondNine ? 'box-avatar--bond-nine' : 'box-avatar--owned';
   return element('article', { className: 'box-row', children: [
-    avatar(servant, box.id, bondClass),
-    element('div', { className: 'box-identity', children: [
-      element('span', { className: 'record-number', text: `No.${String(box.id).padStart(3, '0')}` }),
-      element('button', { className: 'owner-link', attrs: { type: 'button' }, dataset: servant ? { servantId: box.id } : {}, text: name }),
-      servant ? element('small', { text: `${servant.basic?.稀有度 || '?'}★ ${servant.basic?.职阶 || '未知职阶'}` }) : null,
-      box.maxBond ? element('small', { className: 'box-bond-badge box-bond-badge--max', text: '满羁绊' }) : null,
-      box.bondNine ? element('small', { className: 'box-bond-badge box-bond-badge--nine', text: '9羁绊' }) : null,
-      box.warning ? element('small', { className: 'source-warning', text: box.warning }) : null,
+    element('div', { className: 'box-row__head', children: [
+      avatar(servant, box.id, bondClass),
+      element('div', { className: 'box-identity', children: [
+        element('span', { className: 'record-number', text: `No.${String(box.id).padStart(3, '0')}` }),
+        element('button', { className: 'owner-link', attrs: { type: 'button' }, dataset: servant ? { servantId: box.id } : {}, text: name }),
+        servant ? element('small', { text: `${servant.basic?.稀有度 || '?'}★ ${servant.basic?.职阶 || '未知职阶'}` }) : null,
+        box.maxBond ? element('small', { className: 'box-bond-badge box-bond-badge--max', text: '满羁绊' }) : null,
+        box.bondNine ? element('small', { className: 'box-bond-badge box-bond-badge--nine', text: '9羁绊' }) : null,
+        box.warning ? element('small', { className: 'source-warning', text: box.warning }) : null,
+      ] }),
     ] }),
+    buffSummary(buffs),
     element('div', { className: 'box-fields', children: [
       element('label', { children: [element('span', { text: '等级' }), statInput(box.id, 'level', box.level, 1, 120, `${name}等级`)] }),
       element('label', { children: [element('span', { text: '宝具' }), statInput(box.id, 'npLevel', box.npLevel, 1, 5, `${name}宝具等级`)] }),
       element('div', { className: 'box-skills', children: [
         element('span', { text: '技能' }),
-        ...box.skills.map((level, index) => statInput(box.id, 'skills', level, 1, 10, `${name}技能${index + 1}等级`, index)),
+        ...box.skills.map((level, index) => skillControl(box, name, level, index)),
       ] }),
     ] }),
     element('div', { className: 'box-actions', children: [
@@ -76,7 +121,7 @@ function renderRow({ box, servant }) {
   ] });
 }
 
-export function renderBoxRows(state, servants, query = {}) {
+export function renderBoxRows(state, servants, query = {}, buffs = {}) {
   const matches = ownedRecords(state, servants, query);
   const total = Object.keys(state.box || {}).length;
   const maxBond = Object.values(state.box || {}).filter(box => box.maxBond).length;
@@ -87,7 +132,14 @@ export function renderBoxRows(state, servants, query = {}) {
   if (!matches.length) {
     container.append(element('div', { className: 'empty-state', children: [element('h2', { text: 'BOX 中没有符合条件的从者' }), element('p', { text: '可在上方点选头像批量加入，或清空筛选条件。' })] }));
   } else {
-    container.append(element('div', { className: 'box-list', children: matches.map(renderRow) }));
+    container.append(element('div', {
+      className: 'box-list',
+      children: matches.map(({ box, servant }) => renderRow({
+        box,
+        servant,
+        buffs: buffs?.[String(box.id)] ?? buffs?.[Number(box.id)] ?? null,
+      })),
+    }));
   }
   return container;
 }
@@ -144,7 +196,10 @@ function renderPicker(servants, state, facets) {
     ...(facets.servants?.classes || []).map(className => element('option', { attrs: { value: className }, text: className })),
   ] });
   const hideOwned = element('input', { attrs: { type: 'checkbox', checked: '' } });
-  const level = element('input', { attrs: { type: 'number', name: 'picker-level', value: '90', min: '1', max: '120', 'aria-label': '批量加入的默认等级' } });
+  const levelHint = element('span', {
+    className: 'box-picker__level',
+    text: `默认等级按星级满级（无圣杯）：${Object.entries(RARITY_MAX_LEVEL).filter(([rarity]) => rarity !== '0').toSorted((a, b) => Number(b[0]) - Number(a[0])).map(([rarity, level]) => `${rarity}★${level}`).join(' · ')}`,
+  });
   const count = element('span', { className: 'box-picker__count', text: '已选 0 骑' });
   const addButton = element('button', { className: 'button', attrs: { type: 'button', disabled: '' }, dataset: { action: 'picker-add-box' }, text: '加入 BOX' });
   const selectVisible = element('button', { className: 'button button--quiet', attrs: { type: 'button' }, text: '全选当前结果' });
@@ -205,7 +260,7 @@ function renderPicker(servants, state, facets) {
       search,
       classSelect,
       element('label', { className: 'box-picker__checkbox', children: [hideOwned, element('span', { text: '隐藏已在 BOX' })] }),
-      element('label', { className: 'box-picker__level', children: [element('span', { text: '默认等级' }), level] }),
+      levelHint,
       selectVisible,
       clearSelection,
       count,
@@ -215,7 +270,7 @@ function renderPicker(servants, state, facets) {
   ] });
 }
 
-export function renderBoxView(state, servants, facets, query = {}) {
+export function renderBoxView(state, servants, facets, query = {}, buffs = {}) {
   const search = element('input', { attrs: { type: 'search', name: 'text', value: query.text || '', placeholder: '查找 BOX 内从者', autocomplete: 'off' } });
   const classFilter = element('select', { attrs: { name: 'classes', multiple: '', size: '4' }, children: (facets.servants?.classes || []).map(className => {
     const option = element('option', { attrs: { value: className }, text: className });
@@ -240,7 +295,7 @@ export function renderBoxView(state, servants, facets, query = {}) {
     ] }),
     renderPicker(servants, state, facets),
     filterForm,
-    renderBoxRows(state, servants, query),
+    renderBoxRows(state, servants, query, buffs),
   ] });
 }
 

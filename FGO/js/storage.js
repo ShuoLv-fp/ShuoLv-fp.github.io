@@ -1,6 +1,26 @@
 export const STORAGE_KEY = 'fgo_archive_v2';
 const LEGACY_KEYS = ['fgo_box', 'fgoBox'];
 
+// 无圣杯时的星级等级上限；未知星级按 90 处理
+export const RARITY_MAX_LEVEL = Object.freeze({ 5: 90, 4: 80, 3: 70, 2: 65, 1: 60, 0: 65 });
+
+export function defaultLevelForServant(servant) {
+  const rarity = String(servant?.basic?.稀有度 ?? '').trim();
+  return RARITY_MAX_LEVEL[rarity] ?? 90;
+}
+
+// 一次性把已有 BOX 记录的等级批量改为对应星级满级（无圣杯），并记录迁移标记
+export function applyRarityMaxLevelMigration(state, servants = []) {
+  if (state?.migrations?.rarityMaxLevel) return false;
+  const byId = new Map((servants || []).map(servant => [Number(servant.id), servant]));
+  for (const record of Object.values(state?.box || {})) {
+    const servant = byId.get(Number(record.id));
+    if (servant) record.level = defaultLevelForServant(servant);
+  }
+  state.migrations = { ...(state.migrations || {}), rarityMaxLevel: true };
+  return true;
+}
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -47,7 +67,7 @@ function normalizeBox(box, validIds) {
   return normalized;
 }
 
-function normalizeState(value, validIds) {
+export function normalizeState(value, validIds) {
   if (Array.isArray(value)) {
     return { schemaVersion: 2, box: normalizeBox(value, validIds), recentQueries: [], teams: [] };
   }
@@ -60,7 +80,7 @@ function normalizeState(value, validIds) {
     recentQueries: Array.isArray(value.recentQueries) ? clone(value.recentQueries) : [],
     teams: Array.isArray(value.teams) ? clone(value.teams) : [],
   };
-  for (const key of ['simulatorDraft', 'lastQuery']) {
+  for (const key of ['simulatorDraft', 'lastQuery', 'migrations']) {
     if (value[key] && typeof value[key] === 'object' && !Array.isArray(value[key])) normalized[key] = clone(value[key]);
   }
   return normalized;
